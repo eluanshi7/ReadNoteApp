@@ -8,13 +8,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.zip.ZipInputStream
 
-data class ImportReport(
-    val imported: Int,
-    val skipped: Int,
-    val failed: Int,
-    val backupFormat: Boolean,
-)
-
 object ImportUtils {
 
     /**

@@ -1,40 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
+    android:layout_height="match_parent">
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        android:background="@color/paper"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/paper"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:title="@string/menu_categories"
-        app:titleTextColor="@color/ink" />
-
+        app:titleTextColor="@color/ink"/>
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/categoryList"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:paddingBottom="88dp"
             android:clipToPadding="false"
-            android:paddingBottom="88dp" />
-
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
         <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:layout_gravity="end|bottom"
             android:id="@+id/fabAddCategory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end"
             android:layout_margin="20dp"
-            android:contentDescription="@string/category_add"
             android:src="@drawable/ic_add"
+            android:contentDescription="@string/category_add"
             app:backgroundTint="@color/accent"
-            app:tint="@android:color/white" />
+            app:tint="@android:color/white"/>
     </FrameLayout>
 </LinearLayout>

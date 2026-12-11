@@ -47,6 +47,10 @@
         <item name="strokeWidth">1dp</item>
     </style>
 
+    <style name="Widget.ReadNote.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorPrimaryContainer</item>
+    </style>
+
     <style name="Theme.ReadNote.NoAnimation">
         <item name="android:activityOpenEnterAnimation">@anim/no_anim</item>
         <item name="android:activityOpenExitAnimation">@anim/no_anim</item>

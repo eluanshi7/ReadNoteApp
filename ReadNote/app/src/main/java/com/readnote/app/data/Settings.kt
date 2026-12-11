@@ -13,6 +13,7 @@ object Settings {
     private const val KEY_KEY_PAGING = "key_paging"
 
     const val DEFAULT_MODEL = "kimi-k3"
+    const val DEFAULT_SITE_URL = "https://guozhou-9yi.pages.dev"
     private const val LEGACY_MODEL = "kimi-k2-0905-preview"
 
     var Context.apiKey: String
@@ -194,4 +195,31 @@ object Settings {
             getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_HOME_FEED, value).apply()
         }
+
+    private const val KEY_SITE_URL = "site_url"
+    private const val KEY_BLOG_TOKEN = "blog_token"
+
+    var Context.siteUrl: String
+        get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_SITE_URL, DEFAULT_SITE_URL).orEmpty()
+        set(value) {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_SITE_URL, normalizeSiteUrl(value)).apply()
+        }
+
+    var Context.blogToken: String
+        get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_BLOG_TOKEN, "").orEmpty().trim()
+        set(value) {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_BLOG_TOKEN, value.trim()).apply()
+        }
+
+    fun normalizeSiteUrl(raw: String): String {
+        val trimmed = raw.trim().trimEnd('/')
+        if (trimmed.isEmpty()) return ""
+        return if (trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+        ) trimmed else "https://$trimmed"
+    }
 }

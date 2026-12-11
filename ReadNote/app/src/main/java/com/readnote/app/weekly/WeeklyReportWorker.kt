@@ -49,7 +49,7 @@ class WeeklyReportWorker(
                     it.category != NoteStore.WEEKLY_CATEGORY
             }
             if (weekNotes.isNotEmpty()) {
-                val html = LlmClient(key, applicationContext.model, applicationContext.aiEffort)
+                val html = LlmClient(applicationContext, key, applicationContext.model, applicationContext.aiEffort)
                     .weeklyReport(weekNotes.map { it.title to it.snippet })
                 val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
                 val plain = html.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim()

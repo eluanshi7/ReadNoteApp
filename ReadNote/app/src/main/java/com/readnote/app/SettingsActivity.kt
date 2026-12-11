@@ -1,13 +1,21 @@
 package com.readnote.app
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.work.WorkManager
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
+import com.readnote.app.ai.AiGovernor
+import com.readnote.app.ai.AiQueue
+import com.readnote.app.ai.AiQueueWorker
+import com.readnote.app.ai.AiStatus
 import com.readnote.app.ai.RefreshAllWorker
 import com.readnote.app.ai.LlmClient
 import com.readnote.app.data.NoteStore
@@ -32,6 +40,20 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var inputPgyerAppKey: TextInputEditText
     private lateinit var testResult: TextView
     private lateinit var btnTest: MaterialButton
+    private val statusHandler = Handler(Looper.getMainLooper())
+    private val statusTicker = object : Runnable {
+        override fun run() {
+            lifecycleScope.launch {
+                val (detail, refreshCount) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    AiStatus.detail(this@SettingsActivity) to AiQueue.stats(this@SettingsActivity).refresh
+                }
+                findViewById<TextView>(R.id.aiQueueStatus).text = detail
+                findViewById<MaterialButton>(R.id.btnCancelRefresh).visibility =
+                    if (refreshCount > 0) View.VISIBLE else View.GONE
+            }
+            statusHandler.postDelayed(this, 3000L)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         com.readnote.app.ui.Eink.apply(this)
@@ -57,6 +79,8 @@ class SettingsActivity : AppCompatActivity() {
             model = inputModel.text.toString()
             pgyerApiKey = inputPgyerKey.text.toString()
             pgyerAppKey = inputPgyerAppKey.text.toString()
+            if (AiGovernor.pause(this) == AiGovernor.Pause.AUTH) AiGovernor.resume(this)
+            AiQueueWorker.kick(this)
             Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show()
             finish()
         }
@@ -70,7 +94,7 @@ class SettingsActivity : AppCompatActivity() {
             btnTest.isEnabled = false
             testResult.setText(R.string.settings_testing)
             lifecycleScope.launch {
-                LlmClient(key, inputModel.text.toString().trim()).testConnection()
+                LlmClient(this@SettingsActivity, key, inputModel.text.toString().trim()).testConnection()
                     .onSuccess { count ->
                         testResult.text = getString(R.string.settings_test_ok, count)
                     }
@@ -86,7 +110,10 @@ class SettingsActivity : AppCompatActivity() {
             R.id.switchAiEnabled
         )
         switchAiEnabled.isChecked = aiEnabled
-        switchAiEnabled.setOnCheckedChangeListener { _, checked -> aiEnabled = checked }
+        switchAiEnabled.setOnCheckedChangeListener { _, checked ->
+            aiEnabled = checked
+            if (checked) AiQueueWorker.kick(this)
+        }
 
         // AI 生成速度档位：选中即保存
         val radioEffort = findViewById<android.widget.RadioGroup>(R.id.radioEffort)
@@ -126,6 +153,14 @@ class SettingsActivity : AppCompatActivity() {
             RefreshAllWorker.enqueue(this)
         }
         observeEli5Batch()
+        findViewById<MaterialButton>(R.id.btnCancelRefresh).setOnClickListener {
+            lifecycleScope.launch {
+                val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    AiQueue.cancelPriority(this@SettingsActivity, AiQueue.P_REFRESH)
+                }
+                Toast.makeText(this@SettingsActivity, getString(R.string.ai_refresh_cancelled, n), Toast.LENGTH_LONG).show()
+            }
+        }
 
         findViewById<MaterialButton>(R.id.btnCleanImages).setOnClickListener {
             confirmCleanImages()
@@ -157,6 +192,12 @@ class SettingsActivity : AppCompatActivity() {
         super.onResume()
         loadStorageStats()
         loadVersionInfo()
+        statusHandler.post(statusTicker)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        statusHandler.removeCallbacks(statusTicker)
     }
 
     /** 应用信息：当前版本号 + 安装/更新时间。 */
@@ -185,18 +226,13 @@ class SettingsActivity : AppCompatActivity() {
                 val info = infos?.firstOrNull() ?: return@observe
                 when (info.state) {
                     androidx.work.WorkInfo.State.RUNNING -> {
-                        val p = info.progress
-                        val done = p.getInt(com.readnote.app.ai.RefreshAllWorker.KEY_DONE, 0)
-                        val total = p.getInt(com.readnote.app.ai.RefreshAllWorker.KEY_TOTAL, 0)
-                        val title = p.getString(com.readnote.app.ai.RefreshAllWorker.KEY_TITLE).orEmpty()
-                        status.text = if (total == 0) getString(R.string.settings_eli5_running, 0, 0, "")
-                        else getString(R.string.settings_eli5_running, done + 1, total, title)
+                        status.setText(R.string.settings_eli5_running)
                     }
                     androidx.work.WorkInfo.State.SUCCEEDED -> {
                         val done = info.outputData.getInt(com.readnote.app.ai.RefreshAllWorker.KEY_DONE, 0)
                         val failed = info.outputData.getInt(com.readnote.app.ai.RefreshAllWorker.KEY_FAILED, 0)
                         val total = info.outputData.getInt(com.readnote.app.ai.RefreshAllWorker.KEY_TOTAL, 0)
-                        status.text = if (total == 0) getString(R.string.settings_eli5_none)
+                        status.text = if (total == 0 || (done == 0 && failed == 0)) getString(R.string.settings_eli5_none)
                         else getString(R.string.settings_eli5_done, done, failed)
                     }
                     androidx.work.WorkInfo.State.FAILED -> {

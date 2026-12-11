@@ -10,6 +10,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 class NoteStore(context: Context) {
 
@@ -30,6 +32,7 @@ class NoteStore(context: Context) {
         const val PENDING_TITLE = "正在整理…"
         const val FAILED_TITLE = "抓取失败"
         private const val SNIPPET_LENGTH = 120
+        private val INDEX_LOCK = ReentrantLock()
 
         private val IMG_SRC_REGEX = Regex("<img[^>]+(?:src|data-src)=\"([^\"]+)\"")
 
@@ -48,7 +51,6 @@ class NoteStore(context: Context) {
 
     // ---------- 索引读写 ----------
 
-    @Synchronized
     private fun loadIndex(): Pair<MutableList<String>, MutableList<Note>> {
         val categories = mutableListOf(DEFAULT_CATEGORY)
         val notes = mutableListOf<Note>()
@@ -71,7 +73,6 @@ class NoteStore(context: Context) {
         return categories to notes
     }
 
-    @Synchronized
     private fun saveIndex(categories: List<String>, notes: List<Note>) {
         rootDir.mkdirs()
         val root = JSONObject()
@@ -210,55 +211,57 @@ class NoteStore(context: Context) {
         tags: List<String> = emptyList(),
     ): Note =
         withContext(Dispatchers.IO) {
-            val (categories, notes) = loadIndex()
             val id = UUID.randomUUID().toString().replace("-", "").take(12)
             val dir = File(rootDir, id)
             dir.mkdirs()
 
             val m = materialize(dir, article, overrideContentHtml)
 
-            val plainForSnippet = (overridePlainText ?: article.plainText)
-                .replace(Regex("\\s+"), " ")
+            INDEX_LOCK.withLock {
+                val (categories, notes) = loadIndex()
+                val plainForSnippet = (overridePlainText ?: article.plainText)
+                    .replace(Regex("\\s+"), " ")
 
-            // AI 建议的分类优先；不存在则自动创建
-            val finalCategory = suggestedCategory?.trim()
-                ?.takeIf { it.isNotEmpty() && it.length <= 20 }
-                ?: category
-            if (finalCategory !in categories) categories += finalCategory
+                // AI 建议的分类优先；不存在则自动创建
+                val finalCategory = suggestedCategory?.trim()
+                    ?.takeIf { it.isNotEmpty() && it.length <= 20 }
+                    ?: category
+                if (finalCategory !in categories) categories += finalCategory
 
-            val note = Note(
-                id = id,
-                title = article.title,
-                account = article.account,
-                url = article.url,
-                publishTime = article.publishTime,
-                savedAt = System.currentTimeMillis(),
-                category = finalCategory,
-                snippet = plainForSnippet.take(SNIPPET_LENGTH),
-                imageCount = m.savedImages,
-                tags = tags,
-                thumb = m.thumb,
-                thumbUrl = m.thumbUrl,
-                aiProcessed = overrideContentHtml != null,
-                updatedAt = System.currentTimeMillis(),
-            )
+                val note = Note(
+                    id = id,
+                    title = article.title,
+                    account = article.account,
+                    url = article.url,
+                    publishTime = article.publishTime,
+                    savedAt = System.currentTimeMillis(),
+                    category = finalCategory,
+                    snippet = plainForSnippet.take(SNIPPET_LENGTH),
+                    imageCount = m.savedImages,
+                    tags = tags,
+                    thumb = m.thumb,
+                    thumbUrl = m.thumbUrl,
+                    aiProcessed = overrideContentHtml != null,
+                    updatedAt = System.currentTimeMillis(),
+                )
 
-            val html = HtmlTemplate.render(
-                title = note.title,
-                account = note.account,
-                publishTime = note.publishTime,
-                sourceUrl = note.url,
-                category = note.category,
-                tags = note.tags,
-                contentHtml = bannerHtmlOf(warningBanner) + m.contentHtml,
-            )
-            File(dir, "note.html").writeText(html, Charsets.UTF_8)
-            // content.txt 保留原文全文用于搜索（界面不展示）
-            File(dir, "content.txt").writeText(article.plainText, Charsets.UTF_8)
+                val html = HtmlTemplate.render(
+                    title = note.title,
+                    account = note.account,
+                    publishTime = note.publishTime,
+                    sourceUrl = note.url,
+                    category = note.category,
+                    tags = note.tags,
+                    contentHtml = bannerHtmlOf(warningBanner) + m.contentHtml,
+                )
+                File(dir, "note.html").writeText(html, Charsets.UTF_8)
+                // content.txt 保留原文全文用于搜索（界面不展示）
+                File(dir, "content.txt").writeText(article.plainText, Charsets.UTF_8)
 
-            notes.add(0, note)
-            saveIndex(categories, notes)
-            note
+                notes.add(0, note)
+                saveIndex(categories, notes)
+                note
+            }
         }
 
     // ---------- 占位笔记（分享队列） ----------
@@ -325,45 +328,47 @@ class NoteStore(context: Context) {
         suggestedCategory: String? = null,
         tags: List<String> = emptyList(),
     ): Boolean = withContext(Dispatchers.IO) {
-        val (categories, notes) = loadIndex()
-        val note = notes.firstOrNull { it.id == id } ?: return@withContext false
-        val dir = noteDir(note)
-
+        if (get(id) == null) return@withContext false
+        val dir = File(rootDir, id)
         val m = materialize(dir, article, overrideContentHtml)
 
-        val finalCategory = suggestedCategory?.trim()
-            ?.takeIf { it.isNotEmpty() && it.length <= 20 }
-            ?: note.category
-        if (finalCategory !in categories) categories += finalCategory
+        INDEX_LOCK.withLock {
+            val (categories, notes) = loadIndex()
+            val note = notes.firstOrNull { it.id == id } ?: return@withLock false
+            val finalCategory = suggestedCategory?.trim()
+                ?.takeIf { it.isNotEmpty() && it.length <= 20 }
+                ?: note.category
+            if (finalCategory !in categories) categories += finalCategory
 
-        note.title = article.title
-        note.account = article.account
-        note.publishTime = article.publishTime
-        note.category = finalCategory
-        note.snippet = (overridePlainText ?: article.plainText)
-            .replace(Regex("\\s+"), " ").take(SNIPPET_LENGTH)
-        note.imageCount = m.savedImages
-        note.tags = tags
-        note.thumb = m.thumb
-        note.thumbUrl = m.thumbUrl
-        note.aiProcessed = overrideContentHtml != null
-        note.pending = 0
-        note.updatedAt = System.currentTimeMillis()
+            note.title = article.title
+            note.account = article.account
+            note.publishTime = article.publishTime
+            note.category = finalCategory
+            note.snippet = (overridePlainText ?: article.plainText)
+                .replace(Regex("\\s+"), " ").take(SNIPPET_LENGTH)
+            note.imageCount = m.savedImages
+            note.tags = tags
+            note.thumb = m.thumb
+            note.thumbUrl = m.thumbUrl
+            note.aiProcessed = overrideContentHtml != null
+            note.pending = 0
+            note.updatedAt = System.currentTimeMillis()
 
-        val html = HtmlTemplate.render(
-            title = note.title,
-            account = note.account,
-            publishTime = note.publishTime,
-            sourceUrl = note.url,
-            category = note.category,
-            tags = note.tags,
-            contentHtml = bannerHtmlOf(warningBanner) + m.contentHtml,
-        )
-        File(dir, "note.html").writeText(html, Charsets.UTF_8)
-        File(dir, "content.txt").writeText(article.plainText, Charsets.UTF_8)
+            val html = HtmlTemplate.render(
+                title = note.title,
+                account = note.account,
+                publishTime = note.publishTime,
+                sourceUrl = note.url,
+                category = note.category,
+                tags = note.tags,
+                contentHtml = bannerHtmlOf(warningBanner) + m.contentHtml,
+            )
+            File(dir, "note.html").writeText(html, Charsets.UTF_8)
+            File(dir, "content.txt").writeText(article.plainText, Charsets.UTF_8)
 
-        saveIndex(categories, notes)
-        true
+            saveIndex(categories, notes)
+            true
+        }
     }
 
     /** 占位失败：保留占位并标明失败原因（用户可删除后重试）。 */
@@ -459,6 +464,29 @@ class NoteStore(context: Context) {
         note
     }
 
+    /** 按规范化后的链接查找已有笔记（忽略 utm 等追踪参数；微信链接保留 __biz/mid/idx/sn）。 */
+    fun findByUrl(url: String): Note? {
+        val target = canonicalUrl(url)
+        return loadIndex().second.firstOrNull {
+            it.title != FAILED_TITLE && it.url.isNotBlank() && canonicalUrl(it.url) == target
+        }
+    }
+
+    private fun canonicalUrl(raw: String): String {
+        val uri = runCatching { android.net.Uri.parse(raw.trim()) }.getOrNull()
+            ?: return raw.trim()
+        val host = uri.host.orEmpty().lowercase().removePrefix("www.")
+        val path = uri.path.orEmpty().trimEnd('/')
+        val wechatKeys = listOf("__biz", "mid", "idx", "sn")
+        val params = if (host == "mp.weixin.qq.com" && wechatKeys.any { uri.getQueryParameter(it) != null }) {
+            wechatKeys
+        } else {
+            uri.queryParameterNames.filter { it !in setOf("from", "scene", "spm", "share_token", "chksm") }.sorted()
+        }
+        val query = params.mapNotNull { k -> uri.getQueryParameter(k)?.let { "$k=$it" } }.joinToString("&")
+        return "$host$path?$query"
+    }
+
     /** 按标题+原文链接查重，避免重复导入。 */
     fun existsByTitleAndUrl(title: String, url: String): Boolean {
         val (_, notes) = loadIndex()
@@ -548,33 +576,37 @@ class NoteStore(context: Context) {
         aiPlainText: String,
         suggestedCategory: String?,
         tags: List<String>,
+        aiSig: String = "",
     ): Boolean = withContext(Dispatchers.IO) {
-        val (categories, notes) = loadIndex()
-        val note = notes.firstOrNull { it.id == id } ?: return@withContext false
+        INDEX_LOCK.withLock {
+            val (categories, notes) = loadIndex()
+            val note = notes.firstOrNull { it.id == id } ?: return@withLock false
 
-        val finalCat = suggestedCategory?.trim()
-            ?.takeIf { it.isNotEmpty() && it.length <= 20 }
-        if (finalCat != null) {
-            if (finalCat !in categories) categories += finalCat
-            note.category = finalCat
+            note.aiSig = aiSig
+            val finalCat = suggestedCategory?.trim()
+                ?.takeIf { it.isNotEmpty() && it.length <= 20 }
+            if (finalCat != null) {
+                if (finalCat !in categories) categories += finalCat
+                note.category = finalCat
+            }
+            note.snippet = aiPlainText.replace(Regex("\\s+"), " ").take(SNIPPET_LENGTH)
+            note.tags = tags
+            note.aiProcessed = true
+            note.updatedAt = System.currentTimeMillis()
+
+            val html = HtmlTemplate.render(
+                title = note.title,
+                account = note.account,
+                publishTime = note.publishTime,
+                sourceUrl = note.url,
+                category = note.category,
+                tags = note.tags,
+                contentHtml = aiHtml,
+            )
+            File(noteDir(note), "note.html").writeText(html, Charsets.UTF_8)
+            saveIndex(categories, notes)
+            true
         }
-        note.snippet = aiPlainText.replace(Regex("\\s+"), " ").take(SNIPPET_LENGTH)
-        note.tags = tags
-        note.aiProcessed = true
-        note.updatedAt = System.currentTimeMillis()
-
-        val html = HtmlTemplate.render(
-            title = note.title,
-            account = note.account,
-            publishTime = note.publishTime,
-            sourceUrl = note.url,
-            category = note.category,
-            tags = note.tags,
-            contentHtml = aiHtml,
-        )
-        File(noteDir(note), "note.html").writeText(html, Charsets.UTF_8)
-        saveIndex(categories, notes)
-        true
     }
 
     /** 读取笔记原文全文（content.txt），供 AI 重写时作为输入。 */

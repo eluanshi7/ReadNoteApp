@@ -65,6 +65,11 @@
             android:name=".graph.GraphActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".BlogEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.readnote.app.fileprovider"

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>周果 Guo Zhou · 具身智能 AI Infra</title>
+<meta name="description" content="周果（Guo Zhou），普渡科技 AI Infra 高级总监，北京交通大学工学博士。研究具身智能数据引擎、研发基础设施、可验证世界模型与 AI 安全。">
+<meta name="author" content="周果 Guo Zhou">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="周果 Guo Zhou · 具身智能 AI Infra">
+<meta property="og:description" content="具身智能数据引擎与研发基础设施 · 可验证世界模型 · AI 安全与形式化方法">
+<meta property="og:image" content="/assets/avatar.jpg">
+<link rel="alternate" type="application/rss+xml" title="周果 Guo Zhou · Blog" href="/rss.xml">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  // pick language before first paint: ?lang= > saved choice > browser language
+  (function () {
+    var q = new URLSearchParams(location.search).get('lang');
+    var s = null; try { s = localStorage.getItem('lang'); } catch (e) {}
+    var l = q || s || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+    var r = document.documentElement;
+    r.setAttribute('data-lang', l === 'en' ? 'en' : 'zh');
+    r.lang = l === 'en' ? 'en' : 'zh-CN';
+  })();
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/avatar.jpg" alt=""><span>周果 · Erik Zhou</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#research"><span class="zh">研究方向</span><span class="en">Research</span></a>
+      <a href="#experience"><span class="zh">经历</span><span class="en">Experience</span></a>
+      <a href="#background"><span class="zh">教育与荣誉</span><span class="en">Background</span></a>
+      <a href="#publications"><span class="zh">论文专利</span><span class="en">Publications</span></a>
+      <a href="/blog/"><span class="zh">博客</span><span class="en">Blog</span></a>
+      <a href="/reading/"><span class="zh">阅读</span><span class="en">Reading</span></a>
+      <a href="/life/"><span class="zh">生活</span><span class="en">Life</span></a>
+      <a href="#contact"><span class="zh">联系</span><span class="en">Contact</span></a>
+    </nav>
+    <button class="lang" id="lang" type="button" aria-label="切换语言 / Switch language"><span class="l-zh">中</span> / <span class="l-en">EN</span></button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker"><span class="zh">具身智能 · AI Infra · 形式化方法</span><span class="en">Embodied AI · AI Infra · Formal Methods</span></p>
+        <h1><span class="zh">你好，我是周果</span><span class="en">Hi, I'm</span> <span class="script">Erik Zhou</span></h1>
+        <p class="role">
+          <span class="zh"><em>普渡科技</em> AI Infra 高级总监 · 具身智能数据与研发基础设施</span>
+          <span class="en">Senior Director of AI Infrastructure at <em>Pudu Robotics</em> · Data &amp; R&amp;D infrastructure for embodied AI</span>
+        </p>
+        <p class="tagline">
+          <span class="zh">以形式化方法与安全工程的视角研究具身智能：让世界模型可验证、数据可验收、研发闭环可审计，并在此基础上探索受约束的递归自我改进。曾在中国、瑞典、英国从事安全苛求系统、自动驾驶数据闭环与具身智能数据引擎的研究和建设。</span>
+          <span class="en">I approach embodied intelligence from a formal-methods and safety-engineering perspective: verifiable world models, auditable data, and accountable R&amp;D loops as the foundation for bounded recursive self-improvement. My work spans safety-critical systems, autonomous-driving data loops and embodied-AI data engines across China, Sweden and the UK.</span>
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="mailto:eluanshi7@163.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span class="zh">发邮件</span><span class="en">Email me</span>
+          </a>
+          <a class="btn" href="https://www.linkedin.com/in/embodied-ai-guo-zhou/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5A2.5 2.5 0 1 1 5 8.5a2.5 2.5 0 0 1-.02-5ZM3 9.75h4V21H3V9.75ZM9.5 9.75h3.83v1.54h.06c.53-.95 1.84-1.95 3.79-1.95 4.05 0 4.8 2.5 4.8 5.76V21h-4v-5.2c0-1.24-.02-2.84-1.84-2.84-1.85 0-2.13 1.35-2.13 2.75V21h-4V9.75Z"/></svg>
+            LinkedIn
+          </a>
+          <a class="btn zh" href="/files/GuoZhou-Resume-CN.pdf" download="周果-简历.pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+            下载简历
+          </a>
+          <a class="btn en" href="/files/GuoZhou-Resume-EN.pdf" download="GuoZhou-Resume.pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+            Resume (PDF)
+          </a>
+        </div>
+      </div>
+      <img class="avatar" src="assets/avatar.jpg" width="232" height="232" alt="周果 Erik Zhou">
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>11<sup>+</sup></b><span class="zh">年 安全、数据与 AI 工程实践</span><span class="en">years in safety, data &amp; AI engineering</span></div>
+      <div class="stat"><b>15</b><span class="zh">篇 期刊 / 会议论文</span><span class="en">journal &amp; conference papers</span></div>
+      <div class="stat"><b>9</b><span class="zh">项 发明专利</span><span class="en">invention patents</span></div>
+      <div class="stat"><b>3</b><span class="zh">国 工作与研究：中 · 瑞典 · 英</span><span class="en">countries: China · Sweden · UK</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESEARCH ============ -->
+<section class="block alt" id="research">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">01</span>
+      <h2 data-script="Current Research"><span class="zh">当前研究方向</span><span class="en">Current Research</span></h2>
+      <span class="sec-sub"><span class="zh">从可验证的表示，到可审计的研发闭环</span><span class="en">From verifiable representations to auditable R&amp;D loops</span></span>
+    </div>
+    <div class="cards">
+      <article class="card rv">
+        <span class="idx">R1 / NEURO-SYMBOLIC</span>
+        <h3><span class="zh">可验证的神经符号世界模型</span><span class="en">Verifiable Neuro-Symbolic World Models</span></h3>
+        <p><span class="zh">把长时程具身任务组织在可学习、可验证的符号状态转移之上：从交互数据中自动学习谓词、前置条件与效果；以 PDDL、SAT/SMT、模型检验为推理后端，并把规划器与验证器给出的反例编译为世界模型的监督信号。用机器可检查的技能契约替代自由文本子目标，使失败可以定位到感知、规划或执行层。</span><span class="en">Organizing long-horizon embodied tasks around learnable, verifiable symbolic state transitions. Predicates, preconditions and effects are learned from interaction data, with PDDL, SAT/SMT and model checking as reasoning back-ends; counterexamples from planners and verifiers become supervision for the world model. Machine-checkable skill contracts replace free-text subgoals so failures can be localized to perception, planning or execution.</span></p>
+        <p class="q"><span class="zh">如何确认学到的规约足够强，而不是“验证了一个错误的规格”？</span><span class="en">How do we know a learned specification is strong enough, rather than formally verifying the wrong spec?</span></p>
+        <ul class="tags"><li>Symbolic World Model</li><li>Skill Contract</li><li>Formal Verification</li><li>Symbol Grounding</li></ul>
+      </article>
+      <article class="card rv">
+        <span class="idx">R2 / AI INFRA</span>
+        <h3><span class="zh">面向研发闭环的具身 AI Infra</span><span class="en">AI Infrastructure for the Embodied R&amp;D Loop</span></h3>
+        <p><span class="zh">关注 AI Infra 从“提供存储与算力”转向“决定研发吞吐”。把数据、训练、评测与仿真的语义层升级为智能体可读写、可编译、可验证的研发中间表示（Research IR）；评测作为一等基础设施，输出结构化的失败分类；每次实验沿“假设—干预—运行—结论—复现”沉淀到证据图谱，可回放、可审计、可归因。</span><span class="en">Treating AI infrastructure as what determines R&amp;D throughput, not just a provider of storage and compute. The semantic layers of data, training, evaluation and simulation become a Research IR that agents can read, write, compile and verify. Evaluation is first-class infrastructure that returns structured failure taxonomies, and every experiment is recorded in an evidence graph — replayable, auditable, attributable.</span></p>
+        <p class="q"><span class="zh">能否用单位时间内产生的有效、可比较证据，而非资源规模，来衡量 Infra 的价值？</span><span class="en">Can infrastructure be measured by the rate of valid, comparable evidence it produces rather than raw resource scale?</span></p>
+        <ul class="tags"><li>Research IR</li><li>Evaluation as Infra</li><li>Evidence Graph</li><li>Experiment Orchestration</li></ul>
+      </article>
+      <article class="card rv">
+        <span class="idx">R3 / DATA ENGINE</span>
+        <h3><span class="zh">训练就绪的具身数据引擎</span><span class="en">Training-Ready Embodied Data Engines</span></h3>
+        <p><span class="zh">让具身数据从“堆小时数”转向可验收、可追溯的经验生产系统。在 Ego 数据产线上区分真机测得动作与人类视频重建动作两种真值等级；以三维几何、VLM 生成与视觉估计组合构建自动标注产线；以 Ontology 和数据契约统一任务、对象、动作与失败语义，让失败样本和验证器反例驱动下一轮主动采集。</span><span class="en">Moving embodied data from accumulating hours to an auditable, traceable experience-production system. Egocentric pipelines distinguish robot-measured from video-reconstructed action ground truth; auto-labeling combines 3D geometry, VLM generation and visual estimation; ontologies and data contracts unify task, object, action and failure semantics, so failures and verifier counterexamples drive the next round of active acquisition.</span></p>
+        <p class="q"><span class="zh">一条“有效具身经验”应满足怎样的验收标准？</span><span class="en">What acceptance criteria define a piece of valid embodied experience?</span></p>
+        <ul class="tags"><li>Data Engine</li><li>Egocentric Data</li><li>Auto-Labeling</li><li>Ontology</li></ul>
+      </article>
+      <article class="card rv">
+        <span class="idx">R4 / BOUNDED RSI</span>
+        <h3><span class="zh">受约束、可审计的具身递归自我改进</span><span class="en">Bounded, Auditable Recursive Self-Improvement</span></h3>
+        <p><span class="zh">把 RSI 工程化为可度量的实验闭环：观察、假设、表示、执行、验证、归因、修订、复用。智能体提出可证伪的改进假设，把失败定位到数据、表示、规划、策略、训练或评测层并做局部修订；闭环由独立验证器、不可变基线、预算与回滚守护，并以真实物理留出评测作为“现实锚点”。</span><span class="en">Engineering RSI as a measurable experimental loop: observe, hypothesize, represent, execute, verify, attribute, revise, reuse. Agents propose falsifiable hypotheses, attribute failures to a specific layer and patch it locally. The loop is guarded by independent verifiers, immutable baselines, budgets and rollback, with held-out physical evaluation as a Reality Anchor.</span></p>
+        <p class="q"><span class="zh">结构化的错误语义能否比单一奖励信号更有效地驱动系统级持续改进？</span><span class="en">Can structured error semantics drive continual improvement better than a single reward signal?</span></p>
+        <ul class="tags"><li>RSI</li><li>Failure Attribution</li><li>Verification Gates</li><li>Reality Anchor</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<section class="block" id="experience">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">02</span>
+      <h2 data-script="Experience"><span class="zh">工作经历</span><span class="en">Experience</span></h2>
+      <span class="sec-sub"><span class="zh">铁路信号 → 自动驾驶 → 具身智能</span><span class="en">Railway signalling → Autonomous driving → Embodied AI</span></span>
+    </div>
+    <ol class="tl">
+      <li class="rv">
+        <div class="when"><span class="now">2026.07 — <span class="zh">至今</span><span class="en">now</span></span><span class="where"><span class="zh">深圳</span><span class="en">Shenzhen</span></span></div>
+        <div>
+          <h3 class="org"><span class="zh">普渡科技</span><span class="en">Pudu Robotics</span></h3>
+          <p class="pos"><span class="zh">AI Infra 高级总监 · 部门负责人</span><span class="en">Senior Director, AI Infrastructure · Head of Department</span></p>
+          <p><span class="zh">负责 AI Infra 部门，面向具身智能打造<span class="hl">数据采集、训练、评测一体化</span>的研发交付平台；推进新一代 <span class="hl">Agentic 数据 / 训练 / 评测 Infra</span>、符号化世界模型与评测技术研发；统筹算力与数据供给及对外数据合作。</span><span class="en">Leads the AI Infrastructure department, building an <span class="hl">integrated data-collection, training and evaluation platform</span> for embodied AI; drives next-generation <span class="hl">agentic data / training / evaluation infrastructure</span>, symbolic world models and evaluation technology; oversees compute and data supply and external data partnerships.</span></p>
+        </div>
+      </li>
+      <li class="rv">
+        <div class="when">2025.09 — 2026.06<span class="where"><span class="zh">深圳</span><span class="en">Shenzhen</span></span></div>
+        <div>
+          <h3 class="org"><span class="zh">荣耀终端</span><span class="en">HONOR</span></h3>
+          <p class="pos"><span class="zh">具身智能机器人数据引擎 Infra 高级专家 · 负责人</span><span class="en">Senior Expert &amp; Lead, Embodied-Robotics Data Engine Infrastructure</span></p>
+          <p><span class="zh">数据一号位，带领 10+ 人团队建设具身智能数据 Infra：真机数据与人类 Ego 数据的清洗、自动标注、挖掘、检索与合成。提出<span class="hl">基于 Agent 的新一代数据引擎</span>架构，实现跨本体平台化处理，打通预训练、后训练与强化学习数据管线；建立基于 Ontology 的具身数据体系，支撑 VLM/VLA 跨本体泛化训练。</span><span class="en">Head of data, leading a 10+ team to build embodied-AI data infrastructure for real-robot and human egocentric data — cleaning, auto-labeling, mining, retrieval and synthesis. Proposed an <span class="hl">agent-based next-generation data engine</span> for cross-embodiment processing, connecting pre-training, post-training and RL pipelines, and established an ontology-based embodied data system for cross-embodiment VLM/VLA training.</span></p>
+        </div>
+      </li>
+      <li class="rv">
+        <div class="when">2023.07 — 2025.08<span class="where"><span class="zh">广州</span><span class="en">Guangzhou</span></span></div>
+        <div>
+          <h3 class="org"><span class="zh">广汽集团研究院</span><span class="en">GAC R&amp;D Center</span></h3>
+          <p class="pos"><span class="zh">大模型应用 / 数据闭环 / 仿真测试 / 安全方向专家 · 项目总监</span><span class="en">Expert in LLM Applications, Data Loop, Simulation &amp; Safety · Project Director</span></p>
+          <p><span class="zh">领导智驾<span class="hl">数据闭环全产线</span>建设（10+ 人团队），以数据驱动的场景挖掘与生成支撑算法训练与仿真测试闭环；领导智驾<span class="hl">多模态大模型</span>研发，基于开源 VLM 微调实现场景与视频数据的挖掘和可控生成，预研世界模型与扩散生成；牵头仿真测试 ISO 3450X 与 SOTIF 工作及 2 项国标 / 省级研发计划。</span><span class="en">Led the full <span class="hl">autonomous-driving data-loop pipeline</span> (10+ team), using data-driven scenario mining and generation to close the loop between training and simulation testing. Led <span class="hl">multimodal LLM</span> work — fine-tuning open VLMs for mining and controllable generation of scenario and video data — and explored world models and diffusion generation. Led simulation testing (ISO 3450X) and SOTIF, including two national-standard / provincial R&amp;D programs.</span></p>
+        </div>
+      </li>
+      <li class="rv">
+        <div class="when">2020.03 — 2023.06<span class="where"><span class="zh">斯德哥尔摩</span><span class="en">Stockholm</span></span></div>
+        <div>
+          <h3 class="org">Scania · Autonomize</h3>
+          <p class="pos"><span class="zh">创始人 &amp; CEO · 斯堪尼亚创新工厂 AI 与数据创业项目</span><span class="en">Founder &amp; CEO · AI &amp; data venture within Scania</span></p>
+          <p><span class="zh">在斯堪尼亚 L4 自动驾驶卡车体系内创办数据闭环创业项目 Autonomize，组建国际化团队；以<span class="hl">基于场景的测试</span>支撑自动驾驶仿真验证与安全评估，构建符合 SOTIF、ISO 26262 / 3450X 的场景库。参与瑞典国家级自动驾驶评估项目与国际标准评审，任隆德大学企业导师；研究神经网络鲁棒性形式验证与对抗样本生成。</span><span class="en">Founded Autonomize, a data-loop venture inside Scania's L4 autonomous-truck program, and built an international team. Applied <span class="hl">scenario-based testing</span> to AD simulation validation and safety assessment, with scenario libraries compliant with SOTIF and ISO 26262/3450X. Contributed to Swedish national AD assessment projects and international standards reviews; industry supervisor at Lund University; researched formal verification of neural-network robustness and adversarial examples.</span></p>
+        </div>
+      </li>
+      <li class="rv">
+        <div class="when">2018.02 — 2020.03<span class="where"><span class="zh">斯德哥尔摩</span><span class="en">Stockholm</span></span></div>
+        <div>
+          <h3 class="org">Prover Technology AB</h3>
+          <p class="pos"><span class="zh">形式化方法开发工程师</span><span class="en">Formal Methods Engineer</span></p>
+          <p><span class="zh">以谓词逻辑形式化方法开发铁路信号安全苛求软件，涵盖代码生成、安全验证、形式需求规范与自动测试；研究以太坊智能合约的形式化验证与 AI 加速 SAT 求解。</span><span class="en">Developed safety-critical railway signalling software with predicate-logic formal methods — code generation, safety verification, formal requirements and automated testing. Researched formal verification of Solidity smart contracts and AI-accelerated SAT solving.</span></p>
+        </div>
+      </li>
+      <li class="rv">
+        <div class="when">2015.05 — 2017.07<span class="where"><span class="zh">上海</span><span class="en">Shanghai</span></span></div>
+        <div>
+          <h3 class="org"><span class="zh">泰雷兹集团 上海信号</span><span class="en">Thales Group, Shanghai</span></h3>
+          <p class="pos"><span class="zh">形式化开发工程师 · 系统与软件工程师</span><span class="en">Formal Development / Systems &amp; Software Engineer</span></p>
+          <p><span class="zh">用 Python 与 NuSMV 开发联锁建模与验证工具 InterVer，验证 CBTC 项目关键逻辑；开发控制表数据安全验证工具 CTSV；以着色 Petri 网验证二乘二取二热备切换逻辑。</span><span class="en">Built InterVer, an interlocking modelling and verification tool (Python + NuSMV), used to verify critical logic in a CBTC project; built CTSV for control-table data verification; verified 2oo2 hot-standby switching logic with coloured Petri nets.</span></p>
+        </div>
+      </li>
+      <li class="rv">
+        <div class="when">2011.10 — 2013.09<span class="where"><span class="zh">北京</span><span class="en">Beijing</span></span></div>
+        <div>
+          <h3 class="org"><span class="zh">北京交大思诺科技</span><span class="en">Beijing Jiaoda Signal Technology</span></h3>
+          <p class="pos"><span class="zh">车载 ATP 工程师 · 校企联合培养</span><span class="en">On-board ATP Engineer · Joint industry program</span></p>
+          <p><span class="zh">完成 FTA、FMEA 等 11 份安全分析报告，与 TÜV Rheinland 合作完成安全评估并关闭全部开口项。</span><span class="en">Authored 11 safety analysis reports (FTA, FMEA and others) and worked with TÜV Rheinland to close all open items in the safety assessment.</span></p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ BACKGROUND ============ -->
+<section class="block alt" id="background">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">03</span>
+      <h2 data-script="Education &amp; Recognition"><span class="zh">教育与荣誉</span><span class="en">Education &amp; Recognition</span></h2>
+    </div>
+    <div class="cols">
+      <div class="panel rv">
+        <h3><span class="zh">教育</span><span class="en">Education</span></h3>
+        <div class="edu">
+          <b><span class="zh">北京交通大学 · 工学博士</span><span class="en">Beijing Jiaotong University · Ph.D.</span></b>
+          <span class="meta">2005 — 2016 · <span class="zh">本 · 硕 · 博</span><span class="en">B.Eng. · M.Eng. · Ph.D.</span></span>
+          <p><span class="zh">自动化 / 交通信息工程及控制。博士论文：基于 SCBM 的安全分析方法及其在铁路信号系统中的应用——以 CPN 与 PRISM 为基础建立基于模型的安全分析方法，自动生成定性与定量安全分析结果。</span><span class="en">Automation / Traffic Information Engineering &amp; Control. Thesis: an SCBM-based safety analysis method for railway signalling — model-based qualitative and quantitative safety analysis built on CPN and PRISM.</span></p>
+        </div>
+        <div class="edu">
+          <b><span class="zh">英国约克大学 · 访问研究员</span><span class="en">University of York · Visiting Researcher</span></b>
+          <span class="meta">2013 — 2014 · <span class="zh">计算机科学系</span><span class="en">Dept. of Computer Science</span></span>
+          <p><span class="zh">国家公派，师从英国皇家工程院院士 John McDermid 教授，研究体系（System of Systems）建模与安全分析。</span><span class="en">Government-sponsored visit with Prof. John McDermid FREng, working on modelling and safety analysis of systems of systems.</span></p>
+        </div>
+      </div>
+      <div class="panel rv">
+        <h3><span class="zh">荣誉与任职</span><span class="en">Recognition</span></h3>
+        <ul class="list">
+          <li><b><span class="zh">国家级高层次青年人才（QM）</span><span class="en">National High-Level Young Talent (QM)</span></b></li>
+          <li><span class="zh">广州大学、哈工大人工智能学院 <b>产业教授</b></span><span class="en"><b>Industry Professor</b>, Guangzhou University &amp; HIT School of AI</span></li>
+          <li><span class="zh">广州市备案高层次人才</span><span class="en">Registered High-Level Talent, Guangzhou</span></li>
+          <li><span class="zh">F5000 领跑者 · 中国精品科技期刊顶尖学术论文</span><span class="en">F5000 Top Academic Paper, China Excellent S&amp;T Journals</span><span class="yr">2016</span></li>
+          <li><span class="zh">IEEE ITSC 学生奖学金</span><span class="en">IEEE ITSC Student Scholarship</span><span class="yr">2015</span></li>
+          <li>ISTQB Foundation Level Certificate<span class="yr">2021</span></li>
+          <li><span class="zh">学术研讨会支持：SRToITS 2023（SAFECOMP）、MASE 2020、FT4DAS 2019</span><span class="en">Workshop support: SRToITS 2023 (SAFECOMP), MASE 2020, FT4DAS 2019</span></li>
+          <li><span class="zh">工作语言：中文、英文、瑞典语（入门）</span><span class="en">Languages: Chinese, English, Swedish (basic)</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PUBLICATIONS ============ -->
+<section class="block" id="publications">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">04</span>
+      <h2 data-script="Publications"><span class="zh">论文与专利（精选）</span><span class="en">Selected Publications</span></h2>
+      <span class="sec-sub"><span class="zh">15 篇论文 · 9 项发明专利</span><span class="en">15 papers · 9 patents</span></span>
+    </div>
+    <ol class="pubs">
+      <li class="rv"><span class="y">2026</span><div>
+        <a class="t" href="https://doi.org/10.1109/TIE.2026.3702122" target="_blank" rel="noopener">Safety-Critical Interactive Scenario Generation for Autonomous Vehicles Testing Using Diffusion-Based Method</a><span class="badge"><span class="zh">第一作者</span><span class="en">1st author</span></span>
+        <div class="a"><u>G. Zhou</u>, Z. Wang, J. Chen, H. Yao, H. Zhang</div>
+        <div class="v">IEEE Transactions on Industrial Electronics</div></div></li>
+      <li class="rv"><span class="y">2026</span><div>
+        <a class="t" href="https://doi.org/10.1109/TITS.2026.3742522" target="_blank" rel="noopener">Language-Guided Safety-Critical Mixed-Traffic Scenario Generation for Closed-Loop Automated Driving Validation</a>
+        <div class="a">H. Yao, Z. Wang, C. Hou, J. Chen, <u>G. Zhou</u>, H. Zhang</div>
+        <div class="v">IEEE Transactions on Intelligent Transportation Systems</div></div></li>
+      <li class="rv"><span class="y">2026</span><div>
+        <a class="t" href="https://doi.org/10.1109/TMECH.2026.3694680" target="_blank" rel="noopener">Learning-Based Realistic Traffic Scenario Simulation via Multiagent World Models With Intention-Aware Interactive Transformer</a>
+        <div class="a">H. Yao, Z. Wang, J. Chen, A.-T. Nguyen, <u>G. Zhou</u>, H. Zhang</div>
+        <div class="v">IEEE/ASME Transactions on Mechatronics, 31(4)</div></div></li>
+      <li class="rv"><span class="y">2026</span><div>
+        <a class="t" href="https://doi.org/10.1109/IROS61738.2026.11776548" target="_blank" rel="noopener">InstanceDrive: Advancing Autonomous Driving Video Generation with Enhanced Instance-Level Inputs and Similarity Rewards</a>
+        <div class="a">H. Yao, J. Zhu, <u>G. Zhou</u>, Z. Huang, L. Liu, Y. Cao, X. Chen, H. Chen, J. Zhao</div>
+        <div class="v">IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)</div></div></li>
+      <li class="rv"><span class="y">2016</span><div>
+        <span class="t">区间占用检查逻辑的建模与安全分析</span><span class="badge">F5000</span>
+        <div class="a"><u>周果</u>, 赵会兵</div>
+        <div class="v">铁道学报 Journal of the China Railway Society, 38(4)</div></div></li>
+      <li class="rv"><span class="y">2016</span><div>
+        <span class="t">城轨计算机联锁的数据安全性验证</span>
+        <div class="a"><u>周果</u>, 赵会兵</div>
+        <div class="v">铁道学报 Journal of the China Railway Society, 38(8)</div></div></li>
+      <li class="rv"><span class="y">2015</span><div>
+        <a class="t" href="https://doi.org/10.1109/ITSC.2015.71" target="_blank" rel="noopener">Modeling and Quantitative Safety Analysis of Chinese Train Control System of Systems</a>
+        <div class="a"><u>G. Zhou</u>, H. Zhao</div>
+        <div class="v">IEEE 18th International Conference on Intelligent Transportation Systems (ITSC)</div></div></li>
+      <li class="rv"><span class="y">2013</span><div>
+        <a class="t" href="https://doi.org/10.1109/ICIEA.2013.6566449" target="_blank" rel="noopener">Safety Requirements Analysis and Performance Verification of Hot Standby System Using Colored Petri-Net</a>
+        <div class="a"><u>G. Zhou</u>, H. Zhao, W. Guo</div>
+        <div class="v">IEEE 8th Conference on Industrial Electronics and Applications (ICIEA)</div></div></li>
+      <li class="rv"><span class="y">2013</span><div>
+        <a class="t" href="https://doi.org/10.1109/ICIRT.2013.6696268" target="_blank" rel="noopener">Safety Assessment of COTS RTOS Based Computer Platform Applied in Train Control System</a>
+        <div class="a"><u>G. Zhou</u>, H. Zhao, H. Quan</div>
+        <div class="v">IEEE International Conference on Intelligent Rail Transportation (ICIRT)</div></div></li>
+    </ol>
+
+    <details class="patents rv">
+      <summary><span class="zh">发明专利</span><span class="en">Invention Patents</span> <span class="count">× 9</span></summary>
+      <ul class="list">
+        <li>一种数据筛选方法、装置、设备与介质 · CN121301117A<span class="yr">2026</span></li>
+        <li>数据处理方法及电子设备 · CN120892813A<span class="yr">2025</span></li>
+        <li>一种基于粒子群的边缘场景搜索方法、系统、存储介质及设备 · CN120597665A<span class="yr">2025</span></li>
+        <li>一种仿真场景生成方法、装置、电子设备以及存储介质 · CN120371691A<span class="yr">2025</span></li>
+        <li>数据发送方法、装置、车辆及存储介质 · CN120003490A<span class="yr">2025</span></li>
+        <li>图像处理方法、装置、电子设备及存储介质 · CN119316726A<span class="yr">2025</span></li>
+        <li>数据处理方法、装置、电子设备及存储介质 · CN119226271A<span class="yr">2024</span></li>
+        <li>一种自动驾驶场景挖掘方法、装置、设备及计算机程序产品 · CN118467401A<span class="yr">2024</span></li>
+        <li>安全计算机平台热备控制逻辑安全分析方法 · CN107038086B <span class="zh">（已授权）</span><span class="en">(granted)</span><span class="yr">2020</span></li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<!-- ============ WRITING ============ -->
+<section class="block alt" id="writing">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">05</span>
+      <h2 data-script="Latest Writing"><span class="zh">最新文章</span><span class="en">Latest Writing</span></h2>
+      <a class="sec-sub" href="/blog/"><span class="zh">全部文章 →</span><span class="en">All posts →</span></a>
+    </div>
+<!--POSTS--><ol class="posts">
+<li class="rv"><time class="mono" datetime="2026-11-29">2026-11-29</time><div><a class="post-title" href="/blog/verifiable-embodied-intelligence/">从一张联锁表到一个会自我改进的机器人：我为什么用「可验证」研究具身智能</a><p class="post-sum">十一年里我从铁路信号走到自动驾驶，再走到具身智能，一直在回答同一个问题：一个系统怎么知道自己哪里错了。这篇文章写下我的研究主线——可验证的世界模型、可验收的数据、可审计的研发闭环，以及受约束的递归自我改进。</p><ul class="tags"><li>具身智能</li><li>形式化方法</li><li>世界模型</li><li>RSI</li></ul></div></li>
+<li class="rv"><time class="mono" datetime="2023-08-02">2023-08-02</time><div><a class="post-title" href="/blog/guangzhou-new-start/">广州再次开启人生的仪式感</a><p class="post-sum">2023.8.2于G城 这是一个新的开始，在三十六岁的关键年纪，我来到了广州，在走遍了森严庄重的北京和繁华时髦的上海，终于还是来到了开放活力的广州，这是一个在中国独特魅力的城市，是积淀和能量创造的城市，这里的风土人物与整…</p><ul class="tags"><li>随笔</li><li>广州</li></ul></div></li>
+<li class="rv"><time class="mono" datetime="2023-06-16">2023-06-16</time><div><a class="post-title" href="/blog/york-time-machine/">York 那闪烁的时光机</a><p class="post-sum">2023.6.16 于London 时光的珍贵只有在回溯过去的时候才能体会到。那是一个美好的初秋，在挥别了活力动感的首尔和深沉壮丽的北京后，我来了冥冥中牵引我的前路的约克，那个被绿色和平静环绕的北英格兰古城，在这里没有了…</p><ul class="tags"><li>游记</li><li>约克</li></ul></div></li>
+</ol><!--/POSTS-->
+  </div>
+</section>
+
+<!-- ============ LIFE ============ -->
+<section class="block" id="life">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">06</span>
+      <h2 data-script="Beyond Work"><span class="zh">工作之外</span><span class="en">Beyond Work</span></h2>
+      <a class="sec-sub" href="/life/"><span class="zh">相册、书架与爱好 →</span><span class="en">Photos, books &amp; hobbies →</span></a>
+    </div>
+    <p class="life-intro"><span class="zh">Love myself, love the world. 旅行、摄影、读书、桌游、板网球和舞蹈——在斯德哥尔摩、约克、法罗群岛和广州之间留下的片段。</span><span class="en">Love myself, love the world. Travel, photography, books, board games, padel and dance — fragments from Stockholm, York, the Faroe Islands and Guangzhou.</span></p>
+    <a class="life-strip rv" href="/life/" aria-label="Gallery">
+      <img src="assets/life/gallery-04-thumb.jpg" alt="" loading="lazy">
+      <img src="assets/life/gallery-03-thumb.jpg" alt="" loading="lazy">
+      <img src="assets/life/gallery-11-thumb.jpg" alt="" loading="lazy">
+      <img src="assets/life/gallery-09-thumb.jpg" alt="" loading="lazy">
+      <img src="assets/life/gallery-08-thumb.jpg" alt="" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <p class="kicker"><span class="zh">联系</span><span class="en">Get in touch</span></p>
+    <h2><span class="zh">一起打造具身智能的基础设施</span><span class="en">Let's build the infrastructure for embodied AI</span></h2>
+    <p><span class="zh">欢迎就具身数据、AI Infra、世界模型与 AI 安全方向的合作、交流与人才机会联系我。</span><span class="en">I'm happy to talk about collaboration, research exchange and opportunities in embodied data, AI infrastructure, world models and AI safety.</span></p>
+    <div class="topics">
+      <div class="topic"><b><span class="zh">研究方法</span><span class="en">Research Methods</span></b><span class="zh">硕士、博士阶段如何开启和推进自己的研究</span><span class="en">How to start and drive your research in a master's or Ph.D.</span></div>
+      <div class="topic"><b><span class="zh">职业规划</span><span class="en">Career Planning</span></b><span class="zh">识别自己的优势，规划独特的职业路径</span><span class="en">Identify your strengths and plan a path of your own</span></div>
+      <div class="topic"><b><span class="zh">创业创新</span><span class="en">Entrepreneurship</span></b><span class="zh">从深科技创业与内部孵化的一手经验出发</span><span class="en">First-hand lessons from a deep-tech venture and intrapreneurship</span></div>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="mailto:eluanshi7@163.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        eluanshi7@163.com
+      </a>
+      <a class="btn" href="https://www.linkedin.com/in/embodied-ai-guo-zhou/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5A2.5 2.5 0 1 1 5 8.5a2.5 2.5 0 0 1-.02-5ZM3 9.75h4V21H3V9.75ZM9.5 9.75h3.83v1.54h.06c.53-.95 1.84-1.95 3.79-1.95 4.05 0 4.8 2.5 4.8 5.76V21h-4v-5.2c0-1.24-.02-2.84-1.84-2.84-1.85 0-2.13 1.35-2.13 2.75V21h-4V9.75Z"/></svg>
+        LinkedIn
+      </a>
+      <a class="btn zh" href="/files/GuoZhou-Resume-CN.pdf" download="周果-简历.pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+        下载简历
+      </a>
+      <a class="btn en" href="/files/GuoZhou-Resume-EN.pdf" download="GuoZhou-Resume.pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+        Resume (PDF)
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 <span class="zh">周果</span><span class="en">Guo Zhou</span></span>
+    <span><span class="zh">深圳 · 最后更新 2026-11</span><span class="en">Shenzhen · Updated Nov 2026</span></span>
+  </div>
+</footer>
+
+<script src="assets/main.js" defer></script>
+</body>
+</html>

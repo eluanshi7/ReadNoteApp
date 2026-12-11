@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:icon="@drawable/ic_refresh"
+        android:id="@+id/blog_refresh"
+        android:title="@string/site_refresh"
+        app:showAsAction="ifRoom"/>
+    <item
+        android:id="@+id/blog_open_site"
+        android:title="@string/blog_open_in_browser"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/blog_settings"
+        android:title="@string/blog_server_settings"
+        app:showAsAction="never"/>
+</menu>

@@ -1,31 +1,27 @@
 package com.readnote.app.ai
 
+import android.content.Context
 import com.readnote.app.data.FetchedArticle
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Collections
+import java.util.Locale
 import java.util.concurrent.TimeUnit
-
-open class AiException(message: String) : Exception(message)
-
-/** 限流错误：携带服务端建议的等待秒数（Retry-After）。 */
-class AiRateLimitException(val retryAfterSec: Long, message: String) : AiException(message)
-
-data class AiNoteResult(
-    val html: String,
-    val plainText: String,
-    val category: String?,
-    val tags: List<String>,
-)
+import kotlin.coroutines.coroutineContext
 
 class LlmClient(
+    private val context: Context?,
     private val apiKey: String,
     private val model: String,
     /** 推理档位：low / medium / high，仅 kimi-k3 系列生效。 */
@@ -34,7 +30,7 @@ class LlmClient(
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(180, TimeUnit.SECONDS)
+        .readTimeout(240, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
@@ -46,7 +42,7 @@ class LlmClient(
                 .header("Authorization", "Bearer $apiKey")
                 .build()
             client.newCall(req).execute().use { resp ->
-                if (resp.code == 401) throw AiException("API Key 无效，请检查")
+                if (resp.code == 401) throw AiAuthException("API Key 无效，请检查")
                 if (!resp.isSuccessful) throw AiException("连接失败（HTTP ${resp.code}）")
                 val body = JSONObject(resp.body!!.string())
                 body.getJSONArray("data").length()
@@ -62,14 +58,14 @@ class LlmClient(
         diagram: Boolean = false,
     ): AiNoteResult =
         withContext(Dispatchers.IO) {
-            val text = article.plainText.replace(Regex("\\s+"), " ").trim()
-            if (text.length < 100) throw AiException("正文太短，无法整理")
+            var text = article.plainText.replace(Regex("\\s+"), " ").trim()
+            if (text.length < 100) throw AiPermanentException("正文太短，无法整理")
 
-            val truncated = if (text.length > MAX_INPUT_CHARS) {
-                text.take(MAX_INPUT_CHARS * 3 / 4) +
+            if (text.length > MAX_INPUT_CHARS) {
+                text = text.take(18000) +
                     "\n……（中间内容过长已省略）……\n" +
-                    text.takeLast(MAX_INPUT_CHARS / 4)
-            } else text
+                    text.takeLast(6000)
+            }
 
             val categoryHint = if (existingCategories.isEmpty()) "（知识库暂无分类）"
             else existingCategories.joinToString("、")
@@ -78,16 +74,15 @@ class LlmClient(
                 append("文章标题：").append(article.title).append('\n')
                 if (article.account.isNotBlank()) append("来源：").append(article.account).append('\n')
                 append("知识库现有分类：").append(categoryHint).append('\n')
-                append('\n').append(truncated)
+                append('\n').append(text)
             }
 
-            val html = AI_MUTEX.withLock { chat(buildSystemPrompt(eli5, diagram), userContent) }
-            val cleaned = cleanModelOutput(html)
+            val raw = chat(buildSystemPrompt(eli5, diagram), userContent)
+            var cleaned = cleanModelOutput(raw)
 
             // 解析末尾的分类标记：<!--CLASSIFY:{"category":"...","tags":["..."]}-->
             var category: String? = null
             var tags: List<String> = emptyList()
-            var body = cleaned
             val metaMatch = Regex("""<!--CLASSIFY:(\{.*?\})-->""", RegexOption.DOT_MATCHES_ALL)
                 .find(cleaned)
             if (metaMatch != null) {
@@ -99,12 +94,12 @@ class LlmClient(
                             .filter { it.isNotEmpty() }.take(6)
                     } ?: emptyList()
                 }
-                body = cleaned.replace(metaMatch.value, "").trim()
+                cleaned = cleaned.replace(metaMatch.value, "").trim()
             }
-            if (body.length < 50) throw AiException("AI 没有生成有效笔记")
+            if (cleaned.length < 50) throw AiException("AI 没有生成有效笔记")
             AiNoteResult(
-                html = body,
-                plainText = body.replace(Regex("<[^>]+>"), " ")
+                html = cleaned,
+                plainText = cleaned.replace(Regex("<[^>]+>"), " ")
                     .replace(Regex("\\s+"), " ").trim(),
                 category = category,
                 tags = tags,
@@ -114,12 +109,12 @@ class LlmClient(
     /** 只为文章生成一段"白话解读"HTML 片段（<h2>白话解读</h2><p>…</p>），用于给旧笔记补段落。 */
     suspend fun eli5Paragraph(title: String, plainText: String): String =
         withContext(Dispatchers.IO) {
-            val text = plainText.replace(Regex("\\s+"), " ").trim()
-            if (text.length < 80) throw AiException("正文太短")
-            val truncated = if (text.length > 20000) {
-                text.take(15000) + "\n……（中间内容过长已省略）……\n" + text.takeLast(5000)
-            } else text
-            val out = AI_MUTEX.withLock { chat(ELI5_PROMPT, "文章标题：$title\n\n$truncated") }
+            var text = plainText.replace(Regex("\\s+"), " ").trim()
+            if (text.length < 80) throw AiPermanentException("正文太短")
+            if (text.length > MAX_INPUT_CHARS) {
+                text = text.take(18000) + "\n……（中间内容过长已省略）……\n" + text.takeLast(6000)
+            }
+            val out = chat(ELI5_PROMPT, "文章标题：$title\n\n$text")
             val cleaned = cleanModelOutput(out)
             if (!cleaned.contains("白话解读")) throw AiException("AI 没有生成有效解读")
             cleaned
@@ -131,25 +126,60 @@ class LlmClient(
             val listing = weekNotes.take(60).joinToString("\n\n") { (title, snippet) ->
                 "【$title】\n$snippet"
             }
-            val prompt = buildString {
-                append("这是用户本周收藏并整理的 ").append(weekNotes.size).append(" 篇阅读笔记的标题与摘要：\n\n")
-                append(listing)
-            }
-            val html = AI_MUTEX.withLock { chat(WEEKLY_PROMPT, prompt) }
-            cleanModelOutput(html)
+            val prompt = "这是用户本周收藏并整理的 ${weekNotes.size} 篇阅读笔记的标题与摘要：\n\n$listing"
+            val raw = chat(WEEKLY_PROMPT, prompt)
+            cleanModelOutput(raw)
         }
 
     // ---------- 内部 ----------
 
-    private fun chat(systemPrompt: String, userContent: String): String {
+    private suspend fun chat(systemPrompt: String, userContent: String): String {
+        val ctx = context
+        if (ctx != null) {
+            return AiGovernor.withPermit(ctx) {
+                try {
+                    val (content, usage) = cancellable { calls ->
+                        chatStream(calls, systemPrompt, userContent)
+                    }
+                    AiGovernor.onSuccess(ctx, usage.first, usage.second)
+                    content
+                } catch (e: AiAuthException) {
+                    AiGovernor.onPause(ctx, AiGovernor.Pause.AUTH, e.message.orEmpty())
+                    throw e
+                } catch (e: AiQuotaException) {
+                    AiGovernor.onPause(ctx, AiGovernor.Pause.QUOTA, e.message.orEmpty())
+                    throw e
+                } catch (e: AiRateLimitException) {
+                    AiGovernor.onRateLimit(ctx, e.retryAfterSec)
+                    throw e
+                }
+            }
+        }
+        return cancellable { calls -> chatStream(calls, systemPrompt, userContent) }.first
+    }
+
+    private suspend fun <T> cancellable(block: (MutableList<Call>) -> T): T {
+        val calls = Collections.synchronizedList(mutableListOf<Call>())
+        val handle = currentCoroutineContext().job.invokeOnCompletion { cause ->
+            if (cause != null) calls.forEach { it.cancel() }
+        }
+        try {
+            return runInterruptible(Dispatchers.IO) { block(calls) }
+        } finally {
+            handle.dispose()
+        }
+    }
+
+    private fun chatStream(
+        calls: MutableList<Call>,
+        systemPrompt: String,
+        userContent: String,
+    ): Pair<String, Pair<Long, Long>> {
         val payload = JSONObject().apply {
             put("model", model)
-            // kimi-k3 系列为推理模型，temperature 只允许 1（即不传）；
-            // 推理过程会消耗 token，max_tokens 需要预留充足
-            put("max_tokens", 16384)
-            // k3 系列支持 reasoning_effort 三档；档位由设置页控制，
-            // low 档可省掉绝大部分思考 token，速度快约一倍
+            put("max_tokens", if (effort == "high") 12000 else 8000)
             if (model.startsWith("kimi-k3")) put("reasoning_effort", effort)
+            put("stream", true)
             put("messages", JSONArray().apply {
                 put(JSONObject().put("role", "system").put("content", systemPrompt))
                 put(JSONObject().put("role", "user").put("content", userContent))
@@ -160,25 +190,83 @@ class LlmClient(
             .url("$BASE_URL/chat/completions")
             .header("Authorization", "Bearer $apiKey")
             .header("Content-Type", "application/json")
+            .header("Accept", "text/event-stream")
             .post(payload.toString().toRequestBody("application/json".toMediaType()))
             .build()
 
-        return client.newCall(req).execute().use { resp ->
-            val body = resp.body?.string().orEmpty()
-            when {
-                resp.code == 401 -> throw AiException("API Key 无效，请在设置中检查")
-                resp.code == 429 -> {
-                    // 限流：读取服务端建议的等待时间（没有就默认 60 秒）
-                    val retryAfter = resp.header("Retry-After")?.toLongOrNull() ?: 60L
-                    throw AiRateLimitException(retryAfter, "请求太频繁或额度不足，请稍后再试")
-                }
-                !resp.isSuccessful -> throw AiException("AI 服务异常（HTTP ${resp.code}）")
+        val call = client.newCall(req)
+        calls.add(call)
+        call.execute().use { resp ->
+            if (!resp.isSuccessful) {
+                val errBody = resp.body?.string().orEmpty()
+                throw classifyError(resp.code, resp.header("Retry-After"), errBody)
             }
-            val root = runCatching { JSONObject(body) }.getOrElse { throw AiException("AI 返回格式异常") }
-            root.getJSONArray("choices")
-                .getJSONObject(0)
-                .getJSONObject("message")
-                .getString("content")
+            val source = resp.body?.source() ?: throw AiException("AI 返回为空")
+            val sb = StringBuilder()
+            var finishReason = ""
+            var promptTokens = 0L
+            var completionTokens = 0L
+            var done = false
+
+            while (true) {
+                val line = source.readUtf8Line() ?: break
+                if (!line.startsWith("data:")) continue
+                val data = line.removePrefix("data:").trim()
+                if (data == "[DONE]") {
+                    done = true
+                    break
+                }
+                val json = runCatching { JSONObject(data) }.getOrNull() ?: continue
+                if (json.optJSONObject("error") != null) {
+                    throw classifyError(0, null, json.toString())
+                }
+                val usage = json.optJSONObject("usage")
+                    ?: json.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("usage")
+                if (usage != null) {
+                    promptTokens = usage.optLong("prompt_tokens", promptTokens)
+                    completionTokens = usage.optLong("completion_tokens", completionTokens)
+                }
+                val choice = json.optJSONArray("choices")?.optJSONObject(0)
+                if (choice != null) {
+                    val delta = choice.optString("content", "")
+                    if (delta.isNotEmpty() && delta != "null") sb.append(delta)
+                    val fr = choice.optString("finish_reason", "")
+                        .takeIf { it.isNotEmpty() && it != "null" }
+                    if (fr != null) finishReason = fr
+                }
+            }
+
+            if (finishReason == "content_filter") throw AiPermanentException("内容被 AI 服务的审核拦截")
+            if (finishReason == "length") {
+                throw AiPermanentException("AI 输出过长被截断（可在 AI 设置里调低生成档位后手动重试）")
+            }
+            if (!done && finishReason.isEmpty()) throw AiException("AI 返回中途断开")
+            if (sb.isEmpty()) throw AiException("AI 没有返回内容")
+
+            val inTok = promptTokens.takeIf { it > 0 }
+                ?: ((systemPrompt.length + userContent.length) / 1.5).toLong()
+            val outTok = completionTokens.takeIf { it > 0 } ?: sb.length.toLong()
+            return sb.toString() to (inTok to outTok)
+        }
+    }
+
+    private fun classifyError(code: Int, retryAfter: String?, body: String): AiException {
+        val err = runCatching { JSONObject(body).optJSONObject("error") }.getOrNull()
+        val type = err?.optString("type").orEmpty()
+        val msg = err?.optString("message").orEmpty()
+        val lower = "$type $msg".lowercase(Locale.ROOT)
+        return when {
+            code == 401 || "invalid_authentication" in lower ->
+                AiAuthException("API Key 无效，请在设置中检查")
+            listOf("quota", "balance", "余额", "suspended").any { it in lower } ->
+                AiQuotaException("Kimi 余额不足或额度已用完，AI 整理已暂停。充值后在首页菜单点「恢复 AI 队列」")
+            code == 429 || "rate_limit" in lower || "overloaded" in lower ->
+                AiRateLimitException(retryAfter?.toLongOrNull() ?: 30L, "请求太频繁，稍后自动重试")
+            "content_filter" in lower || "high risk" in lower ->
+                AiPermanentException("内容被 AI 服务的审核拦截")
+            code == 400 || code == 413 || code == 422 ->
+                AiPermanentException("请求不被接受（HTTP $code）" + msg.take(60))
+            else -> AiException("AI 服务异常（HTTP $code）")
         }
     }
 
@@ -215,10 +303,8 @@ class LlmClient(
 
     companion object {
         private const val BASE_URL = "https://api.moonshot.cn/v1"
-        private const val MAX_INPUT_CHARS = 60000
-
-        /** 全局单飞锁：整个 App 任意时刻只允许一个 AI 请求在跑，避免并发触发限流。 */
-        private val AI_MUTEX = Mutex()
+        private const val MAX_INPUT_CHARS = 24000
+        const val PROMPT_VERSION = 1
 
         private fun buildSystemPrompt(eli5: Boolean, diagram: Boolean): String {
             val eli5Section = if (eli5) """
@@ -239,13 +325,14 @@ class LlmClient(
 1. 先输出笔记正文，再输出归类标记（见第 6 条），除此之外不要输出任何其他内容
 2. 笔记正文是 HTML 片段，不要输出 <html>、<head>、<body> 标签，不要用 Markdown 代码块包裹
 3. 正文只能使用这些标签：<h2>、<p>、<ul>、<ol>、<li>、<blockquote>、<strong>、<em>$svgTagNote
-4. 正文严格按以下结构：
-   <h2>摘要</h2>：3-5 句话概括全文核心内容
-$eli5Section$diagramSection   <h2>核心要点</h2>：用 <ul> 列出 5-8 条要点，每条一两句话，要点之间不重复
-   <h2>金句摘录</h2>：用 <blockquote> 摘录 1-3 句原文中最精彩的话
-   <h2>思考与行动</h2>：用 <ul> 列出 2-3 条这篇文章带来的启发或可落地的行动建议
-5. 忠于原文，摘要和要点不得编造原文没有的信息；"思考与行动"可以有自己的发挥；语言简练，去除广告、推广、引导关注等噪声
-6. 正文结束后，另起一行输出归类标记，格式严格如下（不要加其他文字）：
+4. 篇幅硬性上限：整篇笔记的文字合计不超过 2000 字（不含 HTML 标签、框图代码和归类标记），宁短勿长，写够即止
+5. 正文严格按以下结构：
+   <h2>摘要</h2>：2-4 句话概括全文核心内容
+$eli5Section$diagramSection   <h2>核心要点</h2>：用 <ul> 列出 4-6 条要点，每条不超过 60 字，要点之间不重复
+   <h2>金句摘录</h2>：用 <blockquote> 摘录 1-2 句原文中最精彩的话
+   <h2>思考与行动</h2>：用 <ul> 列出 2-3 条这篇文章带来的启发或可落地的行动建议，每条不超过 60 字
+6. 忠于原文，摘要和要点不得编造原文没有的信息；"思考与行动"可以有自己的发挥；语言简练，去除广告、推广、引导关注等噪声
+7. 正文结束后，另起一行输出归类标记，格式严格如下（不要加其他文字）：
    <!--CLASSIFY:{"category":"分类名","tags":["标签1","标签2","标签3"]}-->
    - category：从用户提供的现有分类中选最相近的一个；如果都不相关，给出一个简洁的新分类名（2-8 个字）
    - tags：3-5 个能概括文章主题的关键词，用于跨分类关联检索"""

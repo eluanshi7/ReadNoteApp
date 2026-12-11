@@ -27,6 +27,8 @@ data class Note(
     var thumb: String = "",
     /** 列表缩略图：远程图片地址（本地没有时懒加载下载）。 */
     var thumbUrl: String = "",
+    /** 生成当前 AI 笔记时的设置签名，用于判断是否需要重新整理。 */
+    var aiSig: String = "",
 ) {
     /** 目录页排序键：升序排列，未手动排序时用 -savedAt（新笔记在前）。 */
     val orderKey: Long get() = if (sortOrder != 0L) sortOrder else -savedAt
@@ -48,6 +50,7 @@ data class Note(
         put("thumbUrl", thumbUrl)
         put("aiProcessed", aiProcessed)
         put("pending", pending)
+        if (aiSig.isNotEmpty()) put("aiSig", aiSig)
         put("updatedAt", updatedAt)
     }
 
@@ -72,18 +75,7 @@ data class Note(
             aiProcessed = o.optBoolean("aiProcessed", false),
             pending = o.optInt("pending", 0),
             updatedAt = o.optLong("updatedAt", 0L),
+            aiSig = o.optString("aiSig", ""),
         )
     }
 }
-
-data class FetchedImage(val remoteUrl: String, val localName: String)
-
-data class FetchedArticle(
-    val url: String,
-    val title: String,
-    val account: String,
-    val publishTime: String,
-    val contentHtml: String,
-    val plainText: String,
-    val images: List<FetchedImage>,
-)

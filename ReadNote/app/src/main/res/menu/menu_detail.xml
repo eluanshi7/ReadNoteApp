@@ -1,44 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_text_reader"
         android:title="@string/detail_text_reader"
-        app:showAsAction="never" />
-
+        app:showAsAction="never"/>
     <item
         android:id="@+id/action_ai_rewrite"
         android:title="@string/detail_ai_rewrite"
-        app:showAsAction="never" />
-
+        app:showAsAction="never"/>
     <item
         android:id="@+id/action_font_inc"
         android:title="@string/detail_font_inc"
-        app:showAsAction="never" />
-
+        app:showAsAction="never"/>
     <item
         android:id="@+id/action_font_dec"
         android:title="@string/detail_font_dec"
-        app:showAsAction="never" />
-
+        app:showAsAction="never"/>
     <item
         android:id="@+id/action_related_graph"
         android:title="@string/detail_related_graph"
-        app:showAsAction="never" />
-
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/action_publish_blog"
+        android:title="@string/detail_publish_blog"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/action_recommend_reading"
+        android:title="@string/detail_recommend_reading"
+        app:showAsAction="never"/>
     <item
         android:id="@+id/action_open_original"
         android:title="@string/detail_open_original"
-        app:showAsAction="never" />
-
+        app:showAsAction="never"/>
     <item
         android:id="@+id/action_move_category"
         android:title="@string/detail_move_category"
-        app:showAsAction="never" />
-
+        app:showAsAction="never"/>
     <item
         android:id="@+id/action_delete"
         android:title="@string/detail_delete"
-        app:showAsAction="never" />
+        app:showAsAction="never"/>
 </menu>

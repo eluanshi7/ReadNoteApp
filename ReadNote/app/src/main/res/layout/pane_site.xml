@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/siteToolbar"
+        android:background="@color/paper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:title="@string/site_title"
+        app:titleTextColor="@color/ink"/>
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/siteProgress"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="false"
+        app:indicatorColor="@color/accent"
+        app:trackThickness="2dp"/>
+    <TextView
+        android:textSize="12sp"
+        android:textColor="@color/ink_secondary"
+        android:id="@+id/siteBanner"
+        android:background="@color/accent_soft"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"/>
+    <FrameLayout
+        android:id="@+id/siteWebContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+</LinearLayout>

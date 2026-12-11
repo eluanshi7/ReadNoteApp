@@ -9,17 +9,13 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.readnote.app.R
-import com.readnote.app.ai.AiRateLimitException
-import com.readnote.app.ai.LlmClient
+import com.readnote.app.ai.AiQueue
+import com.readnote.app.ai.AiQueueWorker
 import com.readnote.app.data.ArticleFetcher
 import com.readnote.app.data.Note
 import com.readnote.app.data.NoteStore
-import com.readnote.app.data.Settings.aiDiagram
-import com.readnote.app.data.Settings.aiEffort
-import com.readnote.app.data.Settings.aiEli5
 import com.readnote.app.data.Settings.aiEnabled
 import com.readnote.app.data.Settings.apiKey
-import com.readnote.app.data.Settings.model
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
@@ -112,68 +108,19 @@ class ShareProcessWorker(
         return Result.success()
     }
 
-    /** 处理一篇占位笔记；只有抓取阶段的异常会向上抛（交给重试逻辑）。 */
+    /** 处理一篇占位笔记：先抓取并保存原文，再把 AI 整理交给 [AiQueueWorker]。 */
     private suspend fun processOne(context: Context, store: NoteStore, note: Note) {
         store.updatePending(note.id, NoteStore.STAGE_FETCH)
         val article = ArticleFetcher().fetch(note.url)
 
-        if (!context.aiEnabled) {
-            store.completePlaceholder(
-                note.id, article,
-                warningBanner = context.getString(R.string.banner_ai_disabled),
-            )
-            return
+        val banner = when {
+            !context.aiEnabled -> context.getString(R.string.banner_ai_disabled)
+            context.apiKey.isBlank() -> context.getString(R.string.banner_no_key)
+            else -> context.getString(R.string.banner_ai_queued)
         }
-
-        val key = context.apiKey
-        if (key.isBlank()) {
-            store.completePlaceholder(
-                note.id, article,
-                warningBanner = context.getString(R.string.banner_no_key),
-            )
-            return
+        store.completePlaceholder(note.id, article, warningBanner = banner)
+        if (context.aiEnabled) {
+            AiQueueWorker.enqueue(context, note.id, AiQueue.P_SHARE)
         }
-
-        store.updatePending(note.id, NoteStore.STAGE_AI)
-        val candidates = store.categories().filter {
-            it != NoteStore.DEFAULT_CATEGORY &&
-                it != NoteStore.NAV_CATEGORY &&
-                it != NoteStore.WEEKLY_CATEGORY
-        }
-        // AI 整理：失败自动退避重试（限流按服务端建议等待、重试更多轮），最后才降级存原文
-        var lastError: Exception? = null
-        var aiAttempt = 0
-        while (true) {
-            aiAttempt++
-            try {
-                val ai = LlmClient(key, context.model, context.aiEffort)
-                    .summarize(article, candidates, context.aiEli5, context.aiDiagram)
-                store.completePlaceholder(
-                    note.id, article,
-                    overrideContentHtml = ai.html,
-                    overridePlainText = ai.plainText,
-                    suggestedCategory = ai.category,
-                    tags = ai.tags,
-                )
-                return
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: AiRateLimitException) {
-                lastError = e
-                if (aiAttempt >= MAX_RATE_LIMIT_ATTEMPTS) break
-                delay(e.retryAfterSec.coerceIn(15, 120) * 1000L)
-            } catch (e: Exception) {
-                lastError = e
-                if (aiAttempt >= MAX_AI_ATTEMPTS) break
-                delay(20_000L * aiAttempt)
-            }
-        }
-        // 重试后仍失败：保底存原文，并在笔记顶部写明原因
-        store.completePlaceholder(
-            note.id, article,
-            warningBanner = context.getString(
-                R.string.banner_ai_failed, lastError?.message ?: ""
-            ),
-        )
     }
 }

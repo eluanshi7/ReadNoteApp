@@ -9,4 +9,6 @@
     <color name="accent_soft">#1A0F766E</color>
     <color name="divider">#14000000</color>
     <color name="danger">#FFB3261E</color>
+    <color name="warm">#FFB45309</color>
+    <color name="warm_soft">#1AB45309</color>
 </resources>

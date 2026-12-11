@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:icon="@drawable/ic_preview"
+        android:id="@+id/editor_preview"
+        android:title="@string/blog_preview"
+        app:showAsAction="ifRoom"/>
+    <item
+        android:icon="@drawable/ic_send"
+        android:id="@+id/editor_save"
+        android:title="@string/blog_publish"
+        app:showAsAction="always"/>
+    <item
+        android:id="@+id/editor_image"
+        android:title="@string/blog_insert_image"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/editor_open"
+        android:title="@string/blog_open_in_browser"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/editor_copy_link"
+        android:title="@string/blog_copy_link"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/editor_md_help"
+        android:title="@string/blog_md_help"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/editor_delete"
+        android:title="@string/blog_delete"
+        app:showAsAction="never"/>
+</menu>

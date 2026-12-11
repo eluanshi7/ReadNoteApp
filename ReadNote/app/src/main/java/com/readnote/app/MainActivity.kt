@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -16,8 +17,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.Chip
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.readnote.app.ai.AiGovernor
+import com.readnote.app.ai.AiQueue
+import com.readnote.app.ai.AiQueueWorker
+import com.readnote.app.ai.AiStatus
 import com.readnote.app.ai.RetryRawNotesWorker
 import com.readnote.app.data.ArticleFetcher
 import com.readnote.app.data.BackupUtils
@@ -34,8 +40,10 @@ import com.readnote.app.data.Settings.syncCode
 import com.readnote.app.data.Settings.syncHost
 import com.readnote.app.data.Settings.syncServerOn
 import com.readnote.app.data.ThumbBackfill
+import com.readnote.app.ui.BlogPanel
 import com.readnote.app.ui.Eink
 import com.readnote.app.ui.NoteAdapter
+import com.readnote.app.ui.SitePanel
 import com.readnote.app.ui.ThumbLoader
 import com.readnote.app.update.UpdateChecker
 import com.readnote.app.update.UpdateException
@@ -52,6 +60,18 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
+
+    enum class Tab { NOTES, SITE, BLOG }
+
+    companion object {
+        const val STATE_TAB = "home_tab"
+    }
+
+    private var currentTab = Tab.NOTES
+    private lateinit var bottomNav: BottomNavigationView
+    private var sitePanel: SitePanel? = null
+    private var blogPanel: BlogPanel? = null
+    private var lastAiPending = -1
 
     private lateinit var store: NoteStore
     private lateinit var adapter: NoteAdapter
@@ -170,6 +190,8 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.action_restart_queue -> {
                     ShareProcessWorker.restart(this)
+                    AiGovernor.resume(this)
+                    AiQueueWorker.kick(this)
                     toast(getString(R.string.queue_restart_done))
                     refresh()
                     true
@@ -219,11 +241,80 @@ class MainActivity : AppCompatActivity() {
         feedPager.adapter = feedAdapter
         feedMode = true
         applyHomeMode()
+        setupTabs(savedInstanceState)
 
         WeeklyReportWorker.schedule(this)
         RetryRawNotesWorker.schedule(this)
         maybeAutoCheckUpdate()
         maybePromptBackfill()
+    }
+
+    // ---------- 底部导航：笔记 / 站点 / 博客 ----------
+
+    private val tabBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            if (currentTab == Tab.SITE && sitePanel?.handleBack() == true) return
+            bottomNav.selectedItemId = R.id.nav_notes
+        }
+    }
+
+    private fun setupTabs(savedInstanceState: Bundle?) {
+        bottomNav = findViewById(R.id.bottomNav)
+        onBackPressedDispatcher.addCallback(this, tabBackCallback)
+        bottomNav.setOnItemSelectedListener { item ->
+            val tab = when (item.itemId) {
+                R.id.nav_blog -> Tab.BLOG
+                R.id.nav_site -> Tab.SITE
+                else -> Tab.NOTES
+            }
+            showTab(tab)
+            true
+        }
+        bottomNav.setOnItemReselectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_blog -> blogPanel?.refresh()
+                R.id.nav_notes -> if (!feedMode) findViewById<RecyclerView>(R.id.noteList).scrollToPosition(0)
+            }
+        }
+        val restored = savedInstanceState?.getString(STATE_TAB)
+            ?.let { runCatching { Tab.valueOf(it) }.getOrNull() }
+        if (restored != null && restored != Tab.NOTES) {
+            bottomNav.selectedItemId = if (restored == Tab.SITE) R.id.nav_site else R.id.nav_blog
+        }
+    }
+
+    private fun showTab(tab: Tab) {
+        val previous = currentTab
+        currentTab = tab
+        findViewById<View>(R.id.notesPane).visibility = if (tab == Tab.NOTES) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.sitePane).visibility = if (tab == Tab.SITE) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.blogPane).visibility = if (tab == Tab.BLOG) View.VISIBLE else View.GONE
+        tabBackCallback.isEnabled = tab != Tab.NOTES
+        if (previous == Tab.SITE && tab != Tab.SITE) sitePanel?.onHidden()
+        when (tab) {
+            Tab.NOTES -> if (previous != Tab.NOTES) {
+                if (feedMode) loadFeed() else refresh()
+            }
+            Tab.SITE -> {
+                val panel = sitePanel ?: SitePanel(this, findViewById(R.id.sitePane)).also { sitePanel = it }
+                panel.onShown()
+            }
+            Tab.BLOG -> {
+                val panel = blogPanel ?: BlogPanel(this, findViewById(R.id.blogPane)).also { blogPanel = it }
+                panel.onShown()
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_TAB, currentTab.name)
+    }
+
+    override fun onDestroy() {
+        sitePanel?.onDestroy()
+        sitePanel = null
+        super.onDestroy()
     }
 
     // ---------- 推荐流「按住下滑回列表」手势 ----------
@@ -233,7 +324,7 @@ class MainActivity : AppCompatActivity() {
     private var feedLongPressed = false
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
-        if (feedMode && ::feedPager.isInitialized && feedPager.visibility == View.VISIBLE) {
+        if (currentTab == Tab.NOTES && feedMode && ::feedPager.isInitialized && feedPager.visibility == View.VISIBLE) {
             val density = resources.displayMetrics.density
             when (ev.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
@@ -289,7 +380,7 @@ class MainActivity : AppCompatActivity() {
 
     /** 推荐流模式下，音量键/翻页键上下翻卡片（墨水屏友好）。 */
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
-        if (feedMode && (einkMode || keyPaging) && feedPager.visibility == View.VISIBLE) {
+        if (currentTab == Tab.NOTES && feedMode && (einkMode || keyPaging) && feedPager.visibility == View.VISIBLE) {
             when (keyCode) {
                 android.view.KeyEvent.KEYCODE_VOLUME_DOWN,
                 android.view.KeyEvent.KEYCODE_PAGE_DOWN,
@@ -311,7 +402,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent?): Boolean {
-        if (feedMode && (einkMode || keyPaging) && feedPager.visibility == View.VISIBLE) {
+        if (currentTab == Tab.NOTES && feedMode && (einkMode || keyPaging) && feedPager.visibility == View.VISIBLE) {
             when (keyCode) {
                 android.view.KeyEvent.KEYCODE_VOLUME_DOWN,
                 android.view.KeyEvent.KEYCODE_VOLUME_UP,
@@ -332,13 +423,41 @@ class MainActivity : AppCompatActivity() {
             recreate()
             return
         }
-        if (feedMode) loadFeed() else refresh()
+        when (currentTab) {
+            Tab.NOTES -> if (feedMode) loadFeed() else refresh()
+            Tab.SITE -> sitePanel?.onShown()
+            Tab.BLOG -> blogPanel?.refresh()
+        }
         uiHandler.post(pendingPoller)
+        uiHandler.post(aiStatusPoller)
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (AiQueue.stats(this@MainActivity).waiting > 0) AiQueueWorker.kick(this@MainActivity)
+        }
     }
 
     override fun onPause() {
         super.onPause()
         uiHandler.removeCallbacks(pendingPoller)
+        uiHandler.removeCallbacks(aiStatusPoller)
+        if (currentTab == Tab.SITE) sitePanel?.onHidden()
+    }
+
+    private val aiStatusPoller = object : Runnable {
+        override fun run() {
+            val self = this
+            lifecycleScope.launch {
+                val (line, pending) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val stats = AiQueue.stats(this@MainActivity)
+                    AiStatus.line(this@MainActivity) to (stats.waiting + stats.running)
+                }
+                findViewById<MaterialToolbar>(R.id.toolbar).subtitle = line
+                if (lastAiPending >= 0 && pending < lastAiPending && currentTab == Tab.NOTES && !feedMode) {
+                    refresh()
+                }
+                lastAiPending = pending
+                uiHandler.postDelayed(self, 3000L)
+            }
+        }
     }
 
     private fun refresh() {

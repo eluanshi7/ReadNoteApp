@@ -1,74 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="20dp">
-
+    android:padding="20dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
-
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
         <ProgressBar
             android:id="@+id/progress"
             android:layout_width="26dp"
-            android:layout_height="26dp" />
-
+            android:layout_height="26dp"/>
         <TextView
-            android:id="@+id/checkIcon"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:gravity="center"
-            android:text="✓"
-            android:textColor="#16A34A"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:visibility="gone" />
-
+            android:textColor="#16a34a"
+            android:gravity="center"
+            android:id="@+id/checkIcon"
+            android:visibility="gone"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:text="✓"/>
         <TextView
+            android:textSize="15sp"
+            android:textColor="@color/ink"
             android:id="@+id/statusText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_weight="1"
             android:text="@string/share_queued"
-            android:textColor="@color/ink"
-            android:textSize="15sp" />
+            android:layout_weight="1"
+            android:layout_marginStart="14dp"/>
     </LinearLayout>
-
     <TextView
+        android:textSize="12sp"
+        android:textColor="@color/ink_secondary"
+        android:ellipsize="end"
         android:id="@+id/detailText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:textColor="@color/ink_secondary"
-        android:textSize="12sp" />
-
+        android:maxLines="2"/>
     <LinearLayout
-        android:id="@+id/buttonRow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
         android:gravity="end"
         android:orientation="horizontal"
-        android:visibility="gone">
-
+        android:id="@+id/buttonRow"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp">
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSecondary"
-            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="@string/share_done"
             android:layout_marginEnd="12dp"
-            android:text="@string/share_done" />
-
+            style="@style/Widget.Material3.Button.OutlinedButton"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPrimary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/retry" />
+            android:text="@string/retry"/>
     </LinearLayout>
 </LinearLayout>

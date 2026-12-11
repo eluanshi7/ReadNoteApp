@@ -11,7 +11,13 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
+import com.readnote.app.ai.AiQueue
+import com.readnote.app.ai.AiQueueWorker
 import com.readnote.app.ai.LlmClient
+import com.readnote.app.blog.BlogApi
+import com.readnote.app.blog.BlogConfigDialog
+import com.readnote.app.blog.HtmlToMarkdown
+import com.readnote.app.blog.ReadingPickDialog
 import com.readnote.app.data.ArticleFetcher
 import com.readnote.app.data.FetchedArticle
 import com.readnote.app.data.Note
@@ -75,6 +81,8 @@ class NoteDetailActivity : AppCompatActivity() {
                     true
                 }
                 R.id.action_ai_rewrite -> { aiRewrite(); true }
+                R.id.action_publish_blog -> { publishAsBlog(); true }
+                R.id.action_recommend_reading -> { ReadingPickDialog.show(this, loaded); true }
                 R.id.action_font_inc -> { adjustFont(10); true }
                 R.id.action_font_dec -> { adjustFont(-10); true }
                 R.id.action_related_graph -> {
@@ -165,9 +173,15 @@ class NoteDetailActivity : AppCompatActivity() {
                         it != NoteStore.NAV_CATEGORY &&
                         it != NoteStore.WEEKLY_CATEGORY
                 }
-                val ai = LlmClient(key, model, aiEffort)
+                val ai = LlmClient(this@NoteDetailActivity, key, model, aiEffort)
                     .summarize(article, candidates, aiEli5, aiDiagram)
-                store.applyAiRewrite(current.id, ai.html, ai.plainText, ai.category, ai.tags)
+                store.applyAiRewrite(
+                    current.id, ai.html, ai.plainText, ai.category, ai.tags,
+                    AiQueueWorker.signature(this@NoteDetailActivity),
+                )
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    AiQueue.forget(this@NoteDetailActivity, current.id)
+                }
                 dialog.dismiss()
 
                 note = store.get(current.id)
@@ -255,6 +269,34 @@ class NoteDetailActivity : AppCompatActivity() {
         // 抬起事件也消费掉，避免系统音量条被触发
         if (pagingEnabled() && isPagingKey(keyCode)) return true
         return super.onKeyUp(keyCode, event)
+    }
+
+    private fun publishAsBlog() {
+        val current = note ?: return
+        if (!BlogApi.from(this).canWrite) {
+            Toast.makeText(this, R.string.blog_need_config, Toast.LENGTH_LONG).show()
+            BlogConfigDialog.show(this)
+            return
+        }
+        lifecycleScope.launch {
+            val markdown = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val htmlFile = File(store.noteDir(current), "note.html").takeIf { it.isFile }
+                val text = HtmlToMarkdown.fromNoteHtml(htmlFile?.readText(Charsets.UTF_8).orEmpty())
+                    .ifBlank { store.readPlainText(current) }
+                val source = current.url.takeIf { it.startsWith("http") }?.let { url ->
+                    "\n\n---\n\n> ${getString(R.string.detail_publish_blog_source)}：" +
+                        "[${current.title.replace("]", "\\]")}]($url)"
+                }.orEmpty()
+                text + source
+            }
+            startActivity(
+                Intent(this@NoteDetailActivity, BlogEditorActivity::class.java)
+                    .putExtra(BlogEditorActivity.EXTRA_PREFILL_TITLE, current.title)
+                    .putExtra(BlogEditorActivity.EXTRA_PREFILL_CONTENT, markdown)
+                    .putExtra(BlogEditorActivity.EXTRA_PREFILL_TAGS, current.tags.joinToString(", "))
+                    .putExtra(BlogEditorActivity.EXTRA_PREFILL_KEY, current.id)
+            )
+        }
     }
 
     private fun openOriginal() {
