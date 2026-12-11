@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_font_inc"
+        android:title="@string/detail_font_inc"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_font_dec"
+        android:title="@string/detail_font_dec"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_web_mode"
+        android:title="@string/reader_web_mode"
+        app:showAsAction="never" />
+</menu>

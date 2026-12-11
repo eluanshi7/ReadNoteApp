@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">阅读笔记</string>
+
+    <string name="search_hint">搜索标题、公众号或全文…</string>
+    <string name="category_all">全部</string>
+    <string name="category_default">默认</string>
+
+    <string name="menu_categories">分类管理</string>
+    <string name="menu_backup">导出备份</string>
+    <string name="menu_settings">AI 设置</string>
+
+    <string name="settings_title">AI 设置</string>
+    <string name="settings_api_section">Kimi API 配置</string>
+    <string name="settings_api_key_hint">API Key（sk-...）</string>
+    <string name="settings_model_hint">模型名称</string>
+    <string name="settings_help">在 platform.kimi.com 注册并创建 API Key 后填入。每次整理一篇笔记调用一次 API，按 token 计费。模型默认 kimi-k3（推理模型，整理一篇约需 30-60 秒）。</string>
+    <string name="settings_effort_label">生成速度</string>
+    <string name="settings_effort_fast">快速</string>
+    <string name="settings_effort_balanced">均衡</string>
+    <string name="settings_effort_deep">深度</string>
+    <string name="settings_effort_help">快速档几乎不做深度推理，速度约快一倍，日常摘记推荐；深度档思考更充分，适合难文，但更慢更费 token。仅对 kimi-k3 系列模型生效。</string>
+    <string name="settings_eli5_switch">白话解读（ELI5）</string>
+    <string name="settings_eli5_help">开启后每篇 AI 笔记会多一段"白话解读"：用最通俗的大白话把文章核心讲明白，适合快速判断一篇文章值不值得细读。</string>
+    <string name="settings_diagram_switch">一图看懂（简易框图）</string>
+    <string name="settings_diagram_help">开启后每篇 AI 笔记会多一张"一图看懂"SVG 简易框图：用几个方框和箭头概括文章的核心逻辑，黑白线框风格，墨水屏也清晰。</string>
+    <string name="settings_eli5_batch">批量刷新所有笔记</string>
+    <string name="settings_eli5_running">正在刷新笔记 %1$d/%2$d：%3$s</string>
+    <string name="settings_eli5_done">批量刷新完成：成功 %1$d 篇，失败/跳过 %2$d 篇</string>
+    <string name="settings_eli5_none">没有需要刷新的笔记</string>
+    <string name="settings_save">保存</string>
+    <string name="settings_saved">已保存</string>
+    <string name="settings_test">测试连接</string>
+    <string name="settings_testing">正在测试…</string>
+    <string name="settings_test_ok">连接成功，可用模型 %1$d 个</string>
+    <string name="settings_test_fail">连接失败：%1$s</string>
+    <string name="settings_key_empty">请先填写 API Key</string>
+    <string name="settings_update_section">自动更新（蒲公英）</string>
+    <string name="settings_reader_section">阅读体验</string>
+    <string name="settings_eink_mode">墨水屏模式</string>
+    <string name="settings_eink_help">纯白底纯黑字、去除彩色与阴影、关闭全部动画；笔记详情页可用音量键/翻页键整屏翻页，菜单里可调节字号。切换后立即生效。</string>
+    <string name="settings_storage_section">存储占用</string>
+    <string name="detail_font_inc">放大字号</string>
+    <string name="detail_font_dec">缩小字号</string>
+    <string name="storage_stats_fmt">共 %1$d 篇笔记，占用 %2$s（其中图片 %3$s，%4$d 个文件）</string>
+    <string name="storage_stats_loading">正在统计…</string>
+    <string name="settings_clean_images">清理原文图片（保留文字和缩略图）</string>
+    <string name="settings_clean_confirm">将删除所有笔记中已下载的原文图片，保留全部文字内容和列表缩略图。此操作不可撤销，确定继续吗？</string>
+    <string name="settings_clean_working">正在清理…</string>
+    <string name="settings_clean_result">清理完成：释放 %1$s，删除 %2$d 个图片文件</string>
+    <string name="settings_pgyer_key_hint">蒲公英 API Key（_api_key）</string>
+    <string name="settings_pgyer_appkey_hint">蒲公英 App Key</string>
+    <string name="settings_pgyer_help">在 pgyer.com 注册后，从「API 信息」页获取 _api_key；上传 App 后在应用详情页获取 App Key。配置后 App 启动时会自动检查更新。</string>
+
+    <string name="menu_update">检查更新</string>
+    <string name="menu_import">导入笔记包</string>
+    <string name="menu_backfill_thumbs">补全缩略图</string>
+    <string name="backfill_confirm_title">补全缩略图</string>
+    <string name="backfill_confirm_msg">将逐篇读取老笔记中的公众号原文链接，抓取第一张图片作为缩略图。约 %1$d 篇笔记缺少缩略图，耗时较长且消耗流量，建议在 Wi-Fi 下进行。</string>
+    <string name="backfill_progress">正在补全 %1$d / %2$d\n%3$s</string>
+    <string name="backfill_result">补全完成：成功 %1$d 篇，无原文链接 %2$d 篇，失败 %3$d 篇，已有图片跳过 %4$d 篇</string>
+    <string name="backfill_auto_prompt">检测到约 %1$d 篇笔记缺少缩略图。是否现在从公众号原文链接批量补全？（建议在 Wi-Fi 下进行）</string>
+    <string name="backfill_none_missing">所有笔记都已有缩略图，无需补全</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_latest">已是最新版本</string>
+    <string name="update_not_configured">请先在「AI 设置」中配置蒲公英信息</string>
+    <string name="update_found_title">发现新版本 %1$s</string>
+    <string name="update_download">下载并安装</string>
+    <string name="update_downloading">正在下载 %1$d%%</string>
+    <string name="update_download_failed">下载失败，请稍后再试</string>
+    <string name="import_success">导入完成：新增 %1$d 篇，跳过重复 %2$d 篇，失败 %3$d 篇</string>
+    <string name="import_failed">导入失败，请确认是笔记压缩包</string>
+    <string name="search_exact">精确</string>
+
+    <string name="share_ai_processing">AI 正在整理笔记…</string>
+    <string name="share_ai_no_key">未配置 API Key，已保存原文笔记。可在「AI 设置」中配置后体验 AI 整理。</string>
+    <string name="share_ai_failed_fallback">AI 整理失败（%1$s），已改为保存原文笔记。</string>
+    <string name="note_ai_badge">AI 整理</string>
+    <string name="banner_no_key">⚠️ 本条保存的是原文：未配置 API Key。配置方法：首页菜单 → AI 设置。配置后可点右上角「AI 整理此篇」。</string>
+    <string name="banner_ai_disabled">⚠️ 本条保存的是原文：AI 整理总开关已关闭。需要整理时可在「AI 设置」中开启，或点右上角「AI 整理此篇」前先行开启。</string>
+    <string name="settings_ai_enabled">AI 整理总开关</string>
+    <string name="settings_ai_enabled_help">关闭后不再发起任何 AI 请求：新分享的文章只保存原文，批量刷新、自动补漏和每周阅读周报都会暂停；已生成的笔记不受影响。</string>
+    <string name="banner_ai_failed">⚠️ 本条保存的是原文：AI 整理未成功（%1$s）。修复后可删除本条重新分享。</string>
+
+    <string name="menu_outline">目录</string>
+    <string name="outline_title">笔记目录</string>
+    <string name="menu_graph">知识图谱</string>
+    <string name="graph_global_title">知识图谱</string>
+    <string name="graph_related_title">相关图谱</string>
+    <string name="graph_global_heading">全库 %1$d 篇笔记 · 点节点打开</string>
+    <string name="graph_related_heading">与「%1$s」相关的笔记</string>
+    <string name="detail_related_graph">相关图谱</string>
+    <string name="outline_arrow_collapsed">▸</string>
+    <string name="outline_arrow_expanded">▾</string>
+    <string name="outline_drag_hint">长按可拖动调整顺序，点 ⋮ 重命名目录</string>
+    <string name="menu_add_link">手动添加链接</string>
+
+    <string name="empty_notes">还没有笔记\n在微信里把公众号文章分享给我试试</string>
+    <string name="empty_search">没有找到匹配的笔记</string>
+
+    <string name="share_queued">已加入队列，等待处理…</string>
+    <string name="share_queued_toast">已加入队列，正在整理…</string>
+    <string name="stage_fetch">抓取中</string>
+    <string name="stage_queued">排队中</string>
+    <string name="stage_queued_pos">排队中 · 第 %1$d 位</string>
+    <string name="menu_restart_queue">重启整理队列</string>
+    <string name="queue_restarted">检测到整理队列停滞，已自动重启</string>
+    <string name="queue_restart_done">整理队列已重启，排队的笔记会重新开始处理</string>
+    <string name="stage_ai">AI 整理中</string>
+    <string name="share_fetching">正在抓取文章…</string>
+    <string name="share_saving">正在保存笔记…</string>
+    <string name="share_success">笔记已保存</string>
+    <string name="share_failed">抓取失败</string>
+    <string name="share_no_link">没有识别到文章链接</string>
+    <string name="share_view_note">查看笔记</string>
+    <string name="share_done">完成</string>
+
+    <string name="detail_open_original">打开原文</string>
+    <string name="detail_ai_rewrite">AI 整理此篇</string>
+    <string name="detail_ai_no_key">请先在「AI 设置」中配置 API Key</string>
+    <string name="detail_ai_disabled">AI 整理总开关已关闭，请先在「AI 设置」中开启</string>
+    <string name="detail_ai_working">AI 正在整理笔记…</string>
+    <string name="detail_ai_success">已生成 AI 阅读笔记</string>
+    <string name="detail_ai_failed">AI 整理失败：%1$s</string>
+    <string name="detail_ai_no_source">找不到原文内容，无法整理</string>
+    <string name="detail_move_category">移动分类</string>
+    <string name="detail_delete">删除笔记</string>
+    <string name="detail_delete_confirm">确定删除这篇笔记吗？删除后无法恢复。</string>
+
+    <string name="category_add">新建分类</string>
+    <string name="category_rename">重命名</string>
+    <string name="category_delete">删除分类</string>
+    <string name="category_delete_confirm">删除该分类后，其中的笔记会移到「默认」。确定删除吗？</string>
+    <string name="category_name_hint">分类名称</string>
+    <string name="category_exists">分类已存在</string>
+    <string name="category_notes_count">%1$d 篇笔记</string>
+
+    <string name="backup_success">备份已导出</string>
+    <string name="backup_failed">导出失败</string>
+    <string name="backup_file_name">readnote-backup-%1$s.zip</string>
+
+    <string name="add_link_hint">粘贴公众号文章链接</string>
+    <string name="detail_more">更多操作</string>
+    <string name="ok">确定</string>
+    <string name="cancel">取消</string>
+    <string name="delete">删除</string>
+    <string name="retry">重试</string>
+
+    <string name="menu_sync">设备同步</string>
+    <string name="sync_title">设备同步</string>
+    <string name="sync_server_section">本机作为服务器（手机端）</string>
+    <string name="sync_server_switch">开启同步服务</string>
+    <string name="sync_server_off_hint">开启后，墨水屏可连接本机拉取全部笔记。请保持本页或 App 在前台。</string>
+    <string name="sync_server_on_fmt">服务已启动\nIP：%1$s（端口 %2$d）\n配对码：%3$s\n在墨水屏「从手机同步」处输入以上信息。\n\n网页版：同一 WiFi 下用浏览器打开\nhttp://%4$s:%2$d\n输入配对码即可浏览全部笔记。</string>
+    <string name="sync_server_fail">服务启动失败，请关闭后重试</string>
+    <string name="sync_selftest_ok">\n自检通过：服务正常，其他设备可连接</string>
+    <string name="sync_selftest_fail">\n自检失败：服务异常，请重新开关服务</string>
+    <string name="sync_fail_bad_code">配对码错误，请核对手机端显示的 6 位配对码</string>
+    <string name="sync_fail_cleartext">当前版本不允许局域网明文传输，请把两台设备都升级到最新版本</string>
+    <string name="sync_fail_unreachable">连不上手机：请确认两台设备在同一 WiFi；若确认无误，可能是路由器开启了「AP 隔离」，可让墨水屏改连手机热点后重试（此时手机 IP 会变化，以手机端页面显示为准）</string>
+    <string name="sync_client_section">从手机同步（墨水屏端）</string>
+    <string name="sync_host_hint">手机 IP 地址（如 192.168.1.8）</string>
+    <string name="sync_code_hint">手机上的 6 位配对码</string>
+    <string name="sync_start">开始同步</string>
+    <string name="sync_working">正在同步…</string>
+    <string name="sync_input_empty">请填写手机 IP 和配对码</string>
+    <string name="sync_result_fmt">同步完成：新增 %1$d · 更新 %2$d · 删除 %3$d · 失败 %4$d</string>
+    <string name="sync_failed_fmt">同步失败：%1$s（请确认两台设备在同一 WiFi，且手机端服务已开启）</string>
+    <string name="sync_last_at_fmt">上次同步：%1$s</string>
+    <string name="sync_help">手机与墨水屏连接同一 WiFi：手机端开启上方服务，墨水屏在下方输入 IP 与配对码即可同步。同步为增量单向（手机 → 本机），只传输有变化的笔记；墨水屏上的本地修改不会回传，可能被手机端内容覆盖。</string>
+    <string name="settings_key_paging">实体按键翻页</string>
+    <string name="settings_key_paging_help">打开笔记后，用音量键 / 翻页键 / 方向键整屏翻页（墨水屏阅读器推荐开启；手机上不需要可关闭）</string>
+    <string name="detail_text_reader">文本阅读模式</string>
+    <string name="reader_web_mode">网页模式</string>
+    <string name="reader_page_fmt">%1$d / %2$d</string>
+    <string name="sync_auto_launch">打开 App 时自动同步（需连 WiFi）</string>
+    <string name="sync_auto_toast">已自动同步手机笔记：新增 %1$d · 更新 %2$d · 删除 %3$d</string>
+
+    <string name="home_mode_feed">推荐</string>
+    <string name="home_mode_list">列表</string>
+    <string name="feed_open_hint">点按卡片，阅读全文 →</string>
+    <string name="feed_empty">知识库还没有可推荐的笔记，先分享几篇文章吧</string>
+
+    <string name="settings_version_section">应用信息</string>
+    <string name="settings_version_fmt">当前版本 %1$s（%2$d）\n安装/更新时间：%3$s</string>
+</resources>

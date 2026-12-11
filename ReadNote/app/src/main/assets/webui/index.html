@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阅读笔记</title>
+<style>
+  :root {
+    --paper: #FBF8F3;
+    --card: #FFFFFF;
+    --ink: #1F2328;
+    --ink-2: #6B7280;
+    --ink-3: #9CA3AF;
+    --accent: #0F766E;
+    --accent-soft: rgba(15, 118, 110, .1);
+    --divider: rgba(0, 0, 0, .08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: var(--paper); color: var(--ink);
+  }
+
+  /* 顶栏 */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px; background: var(--paper);
+    border-bottom: 1px solid var(--divider);
+  }
+  .topbar h1 { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .menu-btn {
+    display: none; border: 1px solid var(--divider); background: var(--card);
+    border-radius: 8px; padding: 6px 10px; font-size: 14px; cursor: pointer; color: var(--ink);
+  }
+  .top-btn {
+    border: 1px solid var(--divider); background: var(--card);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
+    color: var(--accent); white-space: nowrap;
+  }
+  .search-wrap { flex: 1; display: flex; justify-content: center; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    width: min(520px, 100%);
+  }
+  .search-box input {
+    flex: 1; padding: 9px 14px; font-size: 14px;
+    border: 1px solid var(--divider); border-radius: 999px;
+    background: var(--card); color: var(--ink); outline: none;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .fuzzy-toggle {
+    font-size: 12px; color: var(--ink-2); white-space: nowrap;
+    display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none;
+  }
+
+  .layout { display: flex; min-height: calc(100vh - 57px); }
+
+  /* 侧边目录 */
+  .sidebar {
+    width: 220px; flex-shrink: 0; padding: 16px 12px;
+    border-right: 1px solid var(--divider);
+    position: sticky; top: 57px; height: calc(100vh - 57px); overflow-y: auto;
+    background: var(--paper);
+  }
+  .cat-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; margin-bottom: 2px; border-radius: 8px;
+    font-size: 14px; cursor: pointer; color: var(--ink-2);
+  }
+  .cat-item:hover { background: var(--accent-soft); }
+  .cat-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .cat-count { font-size: 12px; color: var(--ink-3); }
+
+  /* 笔记卡片 */
+  .content { flex: 1; padding: 20px; min-width: 0; }
+  .section-title { font-size: 13px; color: var(--ink-3); margin-bottom: 14px; }
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .card {
+    background: var(--card); border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--divider); cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+  .card-thumb {
+    width: 100%; height: 140px; object-fit: cover; display: block;
+    background: #EFEBE3;
+  }
+  .card-body { padding: 14px 16px 12px; flex: 1; display: flex; flex-direction: column; }
+  .card-title {
+    font-size: 15px; font-weight: 600; line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-snippet {
+    margin-top: 6px; font-size: 13px; color: var(--ink-2); line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-meta {
+    margin-top: auto; padding-top: 10px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; color: var(--ink-3);
+  }
+  .chip {
+    padding: 2px 8px; border-radius: 999px; font-size: 11px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .empty { text-align: center; color: var(--ink-3); padding: 80px 20px; font-size: 14px; }
+
+  /* 阅读覆盖层 */
+  .reader {
+    position: fixed; inset: 0; z-index: 50; background: var(--paper);
+    display: none; flex-direction: column;
+  }
+  .reader.open { display: flex; }
+  .reader-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; border-bottom: 1px solid var(--divider); background: var(--paper);
+  }
+  .reader-bar .back {
+    border: 1px solid var(--divider); background: var(--card); border-radius: 8px;
+    padding: 6px 14px; font-size: 14px; cursor: pointer; color: var(--ink);
+  }
+  .reader-bar .title {
+    font-size: 14px; color: var(--ink-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .reader iframe { flex: 1; border: none; width: 100%; background: var(--card); }
+
+  /* 推荐流（全屏竖滑卡片） */
+  .feed {
+    position: fixed; inset: 0; z-index: 40; background: var(--paper);
+    display: none; flex-direction: column;
+  }
+  .feed.open { display: flex; }
+  .feed-exit {
+    position: absolute; top: 14px; left: 14px; z-index: 45;
+    border: 1px solid var(--divider); background: rgba(255,255,255,.85);
+    border-radius: 999px; padding: 7px 16px; font-size: 13px; cursor: pointer; color: var(--ink);
+  }
+  .feed-progress {
+    position: absolute; bottom: 14px; right: 16px; z-index: 45;
+    font-size: 12px; color: var(--ink-3); background: rgba(255,255,255,.7);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .feed-scroll {
+    flex: 1; overflow-y: auto; scroll-snap-type: y mandatory;
+  }
+  .feed-card {
+    height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+    display: flex; flex-direction: column; cursor: pointer;
+    max-width: 720px; margin: 0 auto; padding: 0;
+  }
+  .feed-thumb {
+    width: 100%; height: 46%; object-fit: cover; background: #EFEBE3; flex-shrink: 0;
+  }
+  .feed-body {
+    flex: 1; padding: 26px 28px 20px; display: flex; flex-direction: column;
+    background: var(--card);
+  }
+  .feed-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .feed-title { font-size: 24px; font-weight: 700; line-height: 1.4; }
+  .feed-meta { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+  .feed-snippet {
+    margin-top: 18px; font-size: 15px; color: var(--ink-2); line-height: 1.8;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .feed-hint { margin-top: auto; padding-top: 16px; font-size: 13px; color: var(--accent); }
+  .feed-eli5 {
+    margin-top: 18px; padding: 14px 16px; border-left: 3px solid var(--accent);
+    background: var(--accent-soft); border-radius: 0 10px 10px 0;
+    font-size: 15px; color: var(--ink); line-height: 1.8;
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .feed-eli5::before {
+    content: "白话解读"; display: block; font-size: 12px; color: var(--accent);
+    font-weight: 600; margin-bottom: 6px;
+  }
+  @media (max-width: 720px) {
+    .feed-title { font-size: 20px; }
+    .feed-thumb { height: 38%; }
+  }
+
+  /* 配对码登录 */
+  .login {
+    position: fixed; inset: 0; z-index: 100; background: var(--paper);
+    display: none; align-items: center; justify-content: center;
+  }
+  .login.open { display: flex; }
+  .login-card {
+    background: var(--card); border: 1px solid var(--divider); border-radius: 16px;
+    padding: 32px; width: min(360px, 88vw); text-align: center;
+  }
+  .login-card h2 { font-size: 18px; margin-bottom: 8px; }
+  .login-card p { font-size: 13px; color: var(--ink-2); line-height: 1.7; margin-bottom: 18px; }
+  .login-card input {
+    width: 100%; padding: 11px 14px; font-size: 18px; letter-spacing: 4px; text-align: center;
+    border: 1px solid var(--divider); border-radius: 10px; outline: none; margin-bottom: 12px;
+  }
+  .login-card input:focus { border-color: var(--accent); }
+  .login-card button {
+    width: 100%; padding: 11px; font-size: 15px; border: none; border-radius: 10px;
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  .login-error { color: #B3261E; font-size: 12px; margin-top: 10px; min-height: 16px; }
+
+  @media (max-width: 720px) {
+    .menu-btn { display: block; }
+    .sidebar {
+      position: fixed; left: 0; top: 57px; z-index: 30;
+      transform: translateX(-100%); transition: transform .2s;
+      box-shadow: 4px 0 16px rgba(0,0,0,.08);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .content { padding: 14px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="menu-btn" id="menuBtn">目录</button>
+  <h1>阅读笔记</h1>
+  <button class="top-btn" id="feedBtn">推荐</button>
+  <div class="search-wrap">
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="搜索标题、正文、标签…">
+      <label class="fuzzy-toggle"><input type="checkbox" id="fuzzyToggle"> 模糊</label>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="content">
+    <div class="section-title" id="sectionTitle"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">这里还没有笔记</div>
+  </main>
+</div>
+
+<div class="reader" id="reader">
+  <div class="reader-bar">
+    <button class="back" id="readerBack">← 返回</button>
+    <div class="title" id="readerTitle"></div>
+  </div>
+  <iframe id="readerFrame"></iframe>
+</div>
+
+<div class="feed" id="feed">
+  <button class="feed-exit" id="feedExit">☰ 列表</button>
+  <div class="feed-progress" id="feedProgress"></div>
+  <div class="feed-scroll" id="feedScroll"></div>
+</div>
+
+<div class="login" id="login">
+  <div class="login-card">
+    <h2>连接你的阅读笔记</h2>
+    <p>请确保手机和这台设备在同一个 WiFi 下，<br>输入手机 App「同步」页面显示的 6 位配对码</p>
+    <input id="tokenInput" type="password" inputmode="numeric" maxlength="6" placeholder="配对码">
+    <button id="loginBtn">连接</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOKEN_KEY = 'rn_token';
+  var token = localStorage.getItem(TOKEN_KEY) || '';
+  var state = { categories: [], notes: [], activeCat: null, query: '' };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('grid'), sidebar = $('sidebar'), empty = $('empty'), sectionTitle = $('sectionTitle');
+  var firstLoad = true;
+
+  function api(path) {
+    return fetch(path + (path.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(token))
+      .then(function (r) {
+        if (r.status === 403) { showLogin(); throw new Error('bad token'); }
+        return r;
+      });
+  }
+
+  function showLogin() {
+    $('login').classList.add('open');
+    setTimeout(function () { $('tokenInput').focus(); }, 100);
+  }
+  function hideLogin() { $('login').classList.remove('open'); }
+
+  function tryLogin(t) {
+    token = t;
+    fetch('/api/ping?token=' + encodeURIComponent(t))
+      .then(function (r) {
+        if (!r.ok) throw new Error();
+        localStorage.setItem(TOKEN_KEY, t);
+        hideLogin();
+        load();
+      })
+      .catch(function () {
+        $('loginError').textContent = '配对码不对，或手机不在同一网络';
+      });
+  }
+
+  $('loginBtn').onclick = function () { tryLogin($('tokenInput').value.trim()); };
+  $('tokenInput').onkeydown = function (e) { if (e.key === 'Enter') tryLogin(e.target.value.trim()); };
+
+  function load(cat, q) {
+    var path = '/api/notes';
+    if (q) path = '/api/search?q=' + encodeURIComponent(q) +
+      '&exact=' + ($('fuzzyToggle').checked ? '0' : '1') +
+      (cat ? '&category=' + encodeURIComponent(cat) : '');
+    api(path).then(function (r) { return r.json(); }).then(function (data) {
+      state.categories = data.categories || [];
+      state.notes = data.notes || [];
+      if (!q && cat === undefined) { /* 初始 */ }
+      renderSidebar();
+      renderGrid(cat !== undefined ? cat : state.activeCat, q);
+      if (firstLoad) { firstLoad = false; openFeed(); }
+    }).catch(function () {});
+  }
+
+  function catCount(cat) {
+    return state.notes.filter(function (n) { return n.category === cat; }).length;
+  }
+
+  function renderSidebar() {
+    var total = state.notes.length;
+    var html = '<div class="cat-item' + (state.activeCat === null ? ' active' : '') +
+      '" data-cat="">全部笔记<span class="cat-count">' + total + '</span></div>';
+    state.categories.forEach(function (c) {
+      html += '<div class="cat-item' + (state.activeCat === c ? ' active' : '') +
+        '" data-cat="' + esc(c) + '">' + esc(c) +
+        '<span class="cat-count">' + catCount(c) + '</span></div>';
+    });
+    sidebar.innerHTML = html;
+    Array.prototype.forEach.call(sidebar.querySelectorAll('.cat-item'), function (el) {
+      el.onclick = function () {
+        state.activeCat = el.getAttribute('data-cat') || null;
+        state.query = '';
+        $('searchInput').value = '';
+        sidebar.classList.remove('open');
+        renderSidebar();
+        renderGrid(state.activeCat, '');
+      };
+    });
+  }
+
+  function renderGrid(cat, q) {
+    var list = state.notes;
+    if (cat) list = list.filter(function (n) { return n.category === cat; });
+    sectionTitle.textContent = (q ? '搜索“' + q + '”' : (cat || '全部笔记')) + ' · ' + list.length + ' 篇';
+    if (!list.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    grid.innerHTML = list.map(cardHtml).join('');
+    Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (el) {
+      el.onclick = function () { openReader(el.getAttribute('data-id'), el.getAttribute('data-title')); };
+    });
+  }
+
+  function cardHtml(n) {
+    var thumb = n.thumb
+      ? '<img class="card-thumb" loading="lazy" src="/api/img?token=' + encodeURIComponent(token) +
+        '&id=' + encodeURIComponent(n.id) + '&name=' + encodeURIComponent(n.thumb) + '">'
+      : '';
+    var date = n.savedAt ? new Date(n.savedAt) : null;
+    var dateStr = date ? date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) : '';
+    var tags = (n.tags || []).slice(0, 3).map(function (t) {
+      return '<span class="chip">' + esc(t) + '</span>';
+    }).join('');
+    return '<div class="card" data-id="' + esc(n.id) + '" data-title="' + esc(n.title) + '">' +
+      thumb +
+      '<div class="card-body">' +
+      '<div class="card-title">' + esc(n.title) + '</div>' +
+      '<div class="card-snippet">' + esc(n.snippet || '') + '</div>' +
+      '<div class="card-meta">' +
+      '<span class="chip">' + esc(n.category || '未分类') + '</span>' + tags +
+      '<span>' + esc(n.account || '') + (n.account && dateStr ? ' · ' : '') + dateStr + '</span>' +
+      '</div></div></div>';
+  }
+
+  function openReader(id, title) {
+    $('readerTitle').textContent = title;
+    $('readerFrame').src = '/api/note?token=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id);
+    $('reader').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  $('readerBack').onclick = function () {
+    $('reader').classList.remove('open');
+    $('readerFrame').src = 'about:blank';
+    document.body.style.overflow = '';
+  };
+
+  var debounce = null;
+  $('searchInput').oninput = function (e) {
+    clearTimeout(debounce);
+    var q = e.target.value.trim();
+    debounce = setTimeout(function () {
+      state.query = q;
+      if (q) load(state.activeCat, q);
+      else load();
+    }, 350);
+  };
+  $('fuzzyToggle').onchange = function () {
+    if (state.query) load(state.activeCat, state.query);
+  };
+  $('menuBtn').onclick = function () { sidebar.classList.toggle('open'); };
+  $('feedBtn').onclick = function () { if (state.notes.length) openFeed(); };
+
+  // ---------- 推荐流 ----------
+  function dailyRecommend(notes) {
+    var now = Date.now(), d7 = 7 * 864e5, d30 = 30 * 864e5;
+    var d = new Date();
+    var seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    function rnd() {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    var scored = notes.map(function (n) {
+      var age = now - (n.savedAt || 0);
+      var w = age < d7 ? 3 : age < d30 ? 2 : 1;
+      return { n: n, s: w * (0.5 + rnd()) };
+    }).sort(function (a, b) { return b.s - a.s; });
+    // 类目轮转打散：相邻卡片尽量不同分类
+    var result = [], pool = scored.map(function (x) { return x.n; }), lastCat = null;
+    while (pool.length) {
+      var i = pool.findIndex(function (n) { return n.category !== lastCat; });
+      if (i < 0) i = 0;
+      var n = pool.splice(i, 1)[0];
+      result.push(n); lastCat = n.category;
+    }
+    return result.slice(0, 30);
+  }
+
+  var feedNotes = [];
+  function openFeed() {
+    feedNotes = dailyRecommend(state.notes);
+    var scroll = $('feedScroll');
+    if (!feedNotes.length) return;
+    scroll.innerHTML = feedNotes.map(function (n) {
+      var thumb = n.thumb
+        ? '<img class="feed-thumb" loading="lazy" src="/api/img?token=' + encodeURIComponent(token) +
+          '&id=' + encodeURIComponent(n.id) + '&name=' + encodeURIComponent(n.thumb) + '">'
+        : '';
+      var date = n.savedAt ? new Date(n.savedAt) : null;
+      var dateStr = date ? date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) : '';
+      var chips = '<span class="chip">' + esc(n.category || '未分类') + '</span>' +
+        (n.tags || []).slice(0, 3).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
+      return '<div class="feed-card" data-id="' + esc(n.id) + '" data-title="' + esc(n.title) + '">' +
+        thumb +
+        '<div class="feed-body">' +
+        '<div class="feed-chips">' + chips + '</div>' +
+        '<div class="feed-title">' + esc(n.title) + '</div>' +
+        '<div class="feed-meta">' + esc(n.account || '') + (n.account && dateStr ? ' · ' : '') + dateStr + '</div>' +
+        (n.eli5
+          ? '<div class="feed-eli5">' + esc(n.eli5) + '</div>'
+          : '<div class="feed-snippet">' + esc(n.snippet || '') + '</div>') +
+        '<div class="feed-hint">点击查看全文 · 上下滑动换一篇</div>' +
+        '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(scroll.querySelectorAll('.feed-card'), function (el) {
+      el.onclick = function () { openReader(el.getAttribute('data-id'), el.getAttribute('data-title')); };
+    });
+    scroll.scrollTop = 0;
+    $('feed').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    updateFeedProgress();
+  }
+  function closeFeed() {
+    $('feed').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function updateFeedProgress() {
+    var scroll = $('feedScroll');
+    var h = scroll.clientHeight || 1;
+    var i = Math.round(scroll.scrollTop / h) + 1;
+    $('feedProgress').textContent = Math.min(i, feedNotes.length) + ' / ' + feedNotes.length;
+  }
+  $('feedScroll').addEventListener('scroll', function () {
+    clearTimeout($('feedScroll')._t);
+    $('feedScroll')._t = setTimeout(updateFeedProgress, 80);
+  });
+  $('feedExit').onclick = closeFeed;
+  document.addEventListener('keydown', function (e) {
+    if (!$('feed').classList.contains('open') || $('reader').classList.contains('open')) return;
+    var scroll = $('feedScroll'), h = scroll.clientHeight;
+    if (e.key === 'Escape') closeFeed();
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { scroll.scrollTop += h; e.preventDefault(); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { scroll.scrollTop -= h; e.preventDefault(); }
+  });
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // 启动：有配对码先校验，没有或失效就弹登录
+  if (token) {
+    fetch('/api/ping?token=' + encodeURIComponent(token))
+      .then(function (r) { if (!r.ok) throw new Error(); load(); })
+      .catch(showLogin);
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>

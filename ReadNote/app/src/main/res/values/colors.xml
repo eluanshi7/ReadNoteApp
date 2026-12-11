@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#FFFBF8F3</color>
+    <color name="paper_card">#FFFFFFFF</color>
+    <color name="ink">#FF1F2328</color>
+    <color name="ink_secondary">#FF6B7280</color>
+    <color name="ink_faint">#FF9CA3AF</color>
+    <color name="accent">#FF0F766E</color>
+    <color name="accent_soft">#1A0F766E</color>
+    <color name="divider">#14000000</color>
+    <color name="danger">#FFB3261E</color>
+</resources>

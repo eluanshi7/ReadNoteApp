@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/search_hint"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="always|collapseActionView" />
+
+    <item
+        android:id="@+id/action_outline"
+        android:icon="@drawable/ic_outline"
+        android:title="@string/menu_outline"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_categories"
+        android:title="@string/menu_categories"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_backfill"
+        android:title="@string/menu_backfill_thumbs"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_backup"
+        android:title="@string/menu_backup"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_import"
+        android:title="@string/menu_import"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_feed"
+        android:title="@string/home_mode_feed"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_sync"
+        android:title="@string/menu_sync"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_restart_queue"
+        android:title="@string/menu_restart_queue"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_update"
+        android:title="@string/menu_update"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_settings"
+        android:title="@string/menu_settings"
+        app:showAsAction="never" />
+</menu>

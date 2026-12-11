@@ -1,0 +1,22 @@
+# Gradle / Kotlin build caches
+.gradle/
+.kotlin/
+**/build/
+ReadNote/.android-build/
+
+# Local SDK config & IDE files
+local.properties
+.idea/
+*.iml
+
+# Release binaries & archives (kept locally, not in git)
+*.apk
+*.aab
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# NOTE: ReadNote/debug.keystore is intentionally tracked so debug builds
+# can be installed as updates over the existing app.
