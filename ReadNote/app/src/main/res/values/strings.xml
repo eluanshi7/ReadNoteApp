@@ -11,7 +11,12 @@
     <string name="menu_settings">AI 设置</string>
 
     <string name="settings_title">AI 设置</string>
-    <string name="settings_api_section">Kimi API 配置</string>
+    <string name="settings_api_section">AI 接口配置</string>
+    <string name="provider_doubao">豆包</string>
+    <string name="settings_base_url_hint">接口地址（Base URL）</string>
+    <string name="settings_help_deepseek">在 platform.deepseek.com 创建 API Key。默认 deepseek-flash 性价比最高，输出空闲时段半价；需要更强推理可填 deepseek-v4-pro。</string>
+    <string name="settings_help_doubao">在火山引擎「火山方舟」创建 API Key。模型栏可填模型 ID（如 doubao-seed-2-1-lite-260915）或你的推理接入点 ID（ep-...）。</string>
+    <string name="settings_help_kimi">在 platform.kimi.com 注册并创建 API Key 后填入。每次整理一篇笔记调用一次 API，按 token 计费。</string>
     <string name="settings_api_key_hint">API Key（sk-...）</string>
     <string name="settings_model_hint">模型名称</string>
     <string name="settings_help">在 platform.kimi.com 注册并创建 API Key 后填入。每次整理一篇笔记调用一次 API，按 token 计费。模型默认 kimi-k3（推理模型，整理一篇约需 30-60 秒）。</string>
@@ -19,7 +24,7 @@
     <string name="settings_effort_fast">快速</string>
     <string name="settings_effort_balanced">均衡</string>
     <string name="settings_effort_deep">深度</string>
-    <string name="settings_effort_help">快速档几乎不做深度推理，速度约快一倍，日常摘记推荐；深度档思考更充分，适合难文，但更慢更费 token。仅对 kimi-k3 系列模型生效。</string>
+    <string name="settings_effort_help">快速档几乎不做深度推理，速度约快一倍，日常摘记推荐；深度档思考更充分，适合难文，但更慢更费 token。对 kimi-k3 / deepseek 系列模型生效。</string>
     <string name="settings_eli5_switch">白话解读（ELI5）</string>
     <string name="settings_eli5_help">开启后每篇 AI 笔记会多一段白话解读：用最通俗的大白话把文章核心讲明白，适合快速判断一篇文章值不值得细读。</string>
     <string name="settings_diagram_switch">一图看懂（简易框图）</string>

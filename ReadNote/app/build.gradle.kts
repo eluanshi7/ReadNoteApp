@@ -11,8 +11,8 @@ android {
         applicationId = "com.readnote.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 44
-        versionName = "2.10.2"
+        versionCode = 45
+        versionName = "2.10.3"
     }
 
     buildTypes {

@@ -1,11 +1,15 @@
 package com.readnote.app.data
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.readnote.app.R
 
 object Settings {
     private const val PREFS = "settings"
     private const val KEY_API_KEY = "api_key"
     private const val KEY_MODEL = "model"
+    private const val KEY_AI_PROVIDER = "ai_provider"
+    private const val KEY_API_BASE_URL = "api_base_url"
     private const val KEY_PGYER_API_KEY = "pgyer_api_key"
     private const val KEY_PGYER_APP_KEY = "pgyer_app_key"
     private const val KEY_EINK_MODE = "eink_mode"
@@ -15,6 +19,58 @@ object Settings {
     const val DEFAULT_MODEL = "kimi-k3"
     const val DEFAULT_SITE_URL = "https://guozhou-9yi.pages.dev"
     private const val LEGACY_MODEL = "kimi-k2-0905-preview"
+
+    enum class AiProvider(
+        val id: String,
+        val defaultBaseUrl: String,
+        val defaultModel: String,
+        @StringRes val helpRes: Int,
+    ) {
+        DEEPSEEK(
+            "deepseek",
+            "https://api.deepseek.com",
+            "deepseek-flash",
+            R.string.settings_help_deepseek,
+        ),
+        DOUBAO(
+            "doubao",
+            "https://ark.cn-beijing.volces.com/api/v3",
+            "doubao-seed-2-1-lite-260915",
+            R.string.settings_help_doubao,
+        ),
+        KIMI(
+            "kimi",
+            "https://api.moonshot.cn/v1",
+            "kimi-k3",
+            R.string.settings_help_kimi,
+        );
+
+        companion object {
+            fun fromId(id: String?): AiProvider? = entries.firstOrNull { it.id == id }
+        }
+    }
+
+    var Context.aiProvider: AiProvider
+        get() {
+            val p = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            AiProvider.fromId(p.getString(KEY_AI_PROVIDER, null))?.let { return it }
+            val savedModel = p.getString(KEY_MODEL, "").orEmpty()
+            return if (savedModel.startsWith("kimi") || savedModel == LEGACY_MODEL) AiProvider.KIMI
+            else AiProvider.DEEPSEEK
+        }
+        set(value) {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_AI_PROVIDER, value.id).apply()
+        }
+
+    var Context.apiBaseUrl: String
+        get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_API_BASE_URL, "").orEmpty().trim().trimEnd('/')
+            .ifBlank { aiProvider.defaultBaseUrl }
+        set(value) {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_API_BASE_URL, value.trim().trimEnd('/')).apply()
+        }
 
     var Context.apiKey: String
         get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -26,8 +82,8 @@ object Settings {
 
     var Context.model: String
         get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_MODEL, DEFAULT_MODEL).orEmpty()
-            .let { if (it.isBlank() || it == LEGACY_MODEL) DEFAULT_MODEL else it }
+            .getString(KEY_MODEL, "").orEmpty().trim()
+            .let { if (it.isBlank() || it == LEGACY_MODEL) aiProvider.defaultModel else it }
         set(value) {
             getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY_MODEL, value.trim()).apply()

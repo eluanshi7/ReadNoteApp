@@ -2,6 +2,7 @@ package com.readnote.app.ai
 
 import android.content.Context
 import com.readnote.app.data.FetchedArticle
+import com.readnote.app.data.Settings.apiBaseUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -24,9 +25,15 @@ class LlmClient(
     private val context: Context?,
     private val apiKey: String,
     private val model: String,
-    /** 推理档位：low / medium / high，仅 kimi-k3 系列生效。 */
+    /** 推理档位：low / medium / high，对 kimi-k3 与 deepseek 系列生效。 */
     private val effort: String = "low",
+    baseUrl: String? = null,
 ) {
+
+    private val endpoint: String =
+        (baseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() }
+            ?: context?.apiBaseUrl
+            ?: DEFAULT_BASE_URL)
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -38,7 +45,7 @@ class LlmClient(
     suspend fun testConnection(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val req = Request.Builder()
-                .url("$BASE_URL/models")
+                .url("$endpoint/models")
                 .header("Authorization", "Bearer $apiKey")
                 .build()
             client.newCall(req).execute().use { resp ->
@@ -178,7 +185,9 @@ class LlmClient(
         val payload = JSONObject().apply {
             put("model", model)
             put("max_tokens", if (effort == "high") 12000 else 8000)
-            if (model.startsWith("kimi-k3")) put("reasoning_effort", effort)
+            if (model.startsWith("kimi-k3") || model.startsWith("deepseek")) {
+                put("reasoning_effort", effort)
+            }
             put("stream", true)
             put("messages", JSONArray().apply {
                 put(JSONObject().put("role", "system").put("content", systemPrompt))
@@ -187,7 +196,7 @@ class LlmClient(
         }
 
         val req = Request.Builder()
-            .url("$BASE_URL/chat/completions")
+            .url("$endpoint/chat/completions")
             .header("Authorization", "Bearer $apiKey")
             .header("Content-Type", "application/json")
             .header("Accept", "text/event-stream")
@@ -259,7 +268,7 @@ class LlmClient(
             code == 401 || "invalid_authentication" in lower ->
                 AiAuthException("API Key 无效，请在设置中检查")
             listOf("quota", "balance", "余额", "suspended").any { it in lower } ->
-                AiQuotaException("Kimi 余额不足或额度已用完，AI 整理已暂停。充值后在首页菜单点「恢复 AI 队列」")
+                AiQuotaException("AI 余额不足或额度已用完，AI 整理已暂停。充值后在首页菜单点「恢复 AI 队列」")
             code == 429 || "rate_limit" in lower || "overloaded" in lower ->
                 AiRateLimitException(retryAfter?.toLongOrNull() ?: 30L, "请求太频繁，稍后自动重试")
             "content_filter" in lower || "high risk" in lower ->
@@ -302,7 +311,7 @@ class LlmClient(
     }
 
     companion object {
-        private const val BASE_URL = "https://api.moonshot.cn/v1"
+        private const val DEFAULT_BASE_URL = "https://api.moonshot.cn/v1"
         private const val MAX_INPUT_CHARS = 24000
         const val PROMPT_VERSION = 1
 

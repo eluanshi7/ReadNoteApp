@@ -19,10 +19,13 @@ import com.readnote.app.ai.AiStatus
 import com.readnote.app.ai.RefreshAllWorker
 import com.readnote.app.ai.LlmClient
 import com.readnote.app.data.NoteStore
+import com.readnote.app.data.Settings.AiProvider
 import com.readnote.app.data.Settings.aiDiagram
 import com.readnote.app.data.Settings.aiEffort
 import com.readnote.app.data.Settings.aiEli5
 import com.readnote.app.data.Settings.aiEnabled
+import com.readnote.app.data.Settings.aiProvider
+import com.readnote.app.data.Settings.apiBaseUrl
 import com.readnote.app.data.Settings.apiKey
 import com.readnote.app.data.Settings.einkMode
 import com.readnote.app.data.Settings.keyPaging
@@ -35,6 +38,7 @@ import kotlinx.coroutines.launch
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var inputApiKey: TextInputEditText
+    private lateinit var inputBaseUrl: TextInputEditText
     private lateinit var inputModel: TextInputEditText
     private lateinit var inputPgyerKey: TextInputEditText
     private lateinit var inputPgyerAppKey: TextInputEditText
@@ -63,6 +67,7 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
 
         inputApiKey = findViewById(R.id.inputApiKey)
+        inputBaseUrl = findViewById(R.id.inputBaseUrl)
         inputModel = findViewById(R.id.inputModel)
         inputPgyerKey = findViewById(R.id.inputPgyerKey)
         inputPgyerAppKey = findViewById(R.id.inputPgyerAppKey)
@@ -70,12 +75,37 @@ class SettingsActivity : AppCompatActivity() {
         btnTest = findViewById(R.id.btnTest)
 
         inputApiKey.setText(apiKey)
+        inputBaseUrl.setText(apiBaseUrl)
         inputModel.setText(model)
         inputPgyerKey.setText(pgyerApiKey)
         inputPgyerAppKey.setText(pgyerAppKey)
 
+        val radioProvider = findViewById<android.widget.RadioGroup>(R.id.radioProvider)
+        when (aiProvider) {
+            AiProvider.DOUBAO -> radioProvider.check(R.id.radioProviderDoubao)
+            AiProvider.KIMI -> radioProvider.check(R.id.radioProviderKimi)
+            else -> radioProvider.check(R.id.radioProviderDeepseek)
+        }
+        updateProviderHelp(aiProvider)
+        radioProvider.setOnCheckedChangeListener { _, checkedId ->
+            val provider = when (checkedId) {
+                R.id.radioProviderDoubao -> AiProvider.DOUBAO
+                R.id.radioProviderKimi -> AiProvider.KIMI
+                else -> AiProvider.DEEPSEEK
+            }
+            inputBaseUrl.setText(provider.defaultBaseUrl)
+            inputModel.setText(provider.defaultModel)
+            updateProviderHelp(provider)
+        }
+
         findViewById<MaterialButton>(R.id.btnSave).setOnClickListener {
+            aiProvider = when (radioProvider.checkedRadioButtonId) {
+                R.id.radioProviderDoubao -> AiProvider.DOUBAO
+                R.id.radioProviderKimi -> AiProvider.KIMI
+                else -> AiProvider.DEEPSEEK
+            }
             apiKey = inputApiKey.text.toString()
+            apiBaseUrl = inputBaseUrl.text.toString()
             model = inputModel.text.toString()
             pgyerApiKey = inputPgyerKey.text.toString()
             pgyerAppKey = inputPgyerAppKey.text.toString()
@@ -94,7 +124,12 @@ class SettingsActivity : AppCompatActivity() {
             btnTest.isEnabled = false
             testResult.setText(R.string.settings_testing)
             lifecycleScope.launch {
-                LlmClient(this@SettingsActivity, key, inputModel.text.toString().trim()).testConnection()
+                LlmClient(
+                    this@SettingsActivity,
+                    key,
+                    inputModel.text.toString().trim(),
+                    baseUrl = inputBaseUrl.text.toString(),
+                ).testConnection()
                     .onSuccess { count ->
                         testResult.text = getString(R.string.settings_test_ok, count)
                     }
@@ -198,6 +233,10 @@ class SettingsActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         statusHandler.removeCallbacks(statusTicker)
+    }
+
+    private fun updateProviderHelp(provider: AiProvider) {
+        findViewById<TextView>(R.id.settingsHelp).setText(provider.helpRes)
     }
 
     /** 应用信息：当前版本号 + 安装/更新时间。 */

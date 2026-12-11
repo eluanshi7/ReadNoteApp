@@ -104,7 +104,7 @@ object AiGovernor {
         while (true) {
             when (pause(c)) {
                 Pause.QUOTA -> throw AiQuotaException(
-                    pauseMessage(c).ifBlank { "Kimi 余额不足或额度已用完，AI 整理已暂停" }
+                    pauseMessage(c).ifBlank { "AI 余额不足或额度已用完，AI 整理已暂停" }
                 )
                 Pause.AUTH -> throw AiAuthException(
                     pauseMessage(c).ifBlank { "API Key 无效，AI 整理已暂停" }
