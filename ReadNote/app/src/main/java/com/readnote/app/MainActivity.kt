@@ -31,6 +31,8 @@ import com.readnote.app.data.ImportUtils
 import com.readnote.app.data.Note
 import com.readnote.app.data.NoteStore
 import com.readnote.app.data.Recommender
+import com.readnote.app.data.Settings.autoBackupOn
+import com.readnote.app.data.Settings.backupFolderUri
 import com.readnote.app.data.Settings.einkMode
 import com.readnote.app.data.Settings.pgyerApiKey
 import com.readnote.app.data.Settings.pgyerAppKey
@@ -48,6 +50,7 @@ import com.readnote.app.ui.ThumbLoader
 import com.readnote.app.update.UpdateChecker
 import com.readnote.app.update.UpdateException
 import com.readnote.app.update.UpdateInfo
+import com.readnote.app.weekly.AutoBackupWorker
 import com.readnote.app.graph.GraphActivity
 import com.readnote.app.share.ShareProcessWorker
 import com.readnote.app.weekly.WeeklyReportWorker
@@ -245,6 +248,7 @@ class MainActivity : AppCompatActivity() {
 
         WeeklyReportWorker.schedule(this)
         RetryRawNotesWorker.schedule(this)
+        if (autoBackupOn && backupFolderUri.isNotBlank()) AutoBackupWorker.schedule(this)
         maybeAutoCheckUpdate()
         maybePromptBackfill()
     }

@@ -12,6 +12,7 @@ lifecycle = "2.8.4"
 work = "2.9.1"
 nanohttpd = "2.3.1"
 viewpager2 = "1.1.0"
+documentfile = "1.0.1"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -28,3 +29,4 @@ lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", v
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 nanohttpd = { module = "org.nanohttpd:nanohttpd", version.ref = "nanohttpd" }
 viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
+documentfile = { module = "androidx.documentfile:documentfile", version.ref = "documentfile" }

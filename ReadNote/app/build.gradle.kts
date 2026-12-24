@@ -11,8 +11,8 @@ android {
         applicationId = "com.readnote.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 47
-        versionName = "2.10.5"
+        versionCode = 48
+        versionName = "2.10.6"
     }
 
     buildTypes {
@@ -39,4 +39,5 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.nanohttpd)
     implementation(libs.viewpager2)
+    implementation(libs.documentfile)
 }

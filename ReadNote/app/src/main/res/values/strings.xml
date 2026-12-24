@@ -40,6 +40,15 @@
     <string name="settings_test_ok">连接成功，可用模型 %1$d 个</string>
     <string name="settings_test_fail">连接失败：%1$s</string>
     <string name="settings_key_empty">请先填写 API Key</string>
+    <string name="settings_auto_backup_switch">每周自动备份</string>
+    <string name="settings_pick_backup_folder">选择备份文件夹</string>
+    <string name="settings_backup_section">自动备份</string>
+    <string name="settings_backup_help">开启后每周自动把全部笔记打包备份到所选文件夹（保留最近 4 份）。卸载重装或换机后，可用「导入笔记包」从备份完整恢复。</string>
+    <string name="settings_backup_on">已开启每周自动备份</string>
+    <string name="settings_backup_status_fmt">备份文件夹：%1$s\n上次备份：%2$s</string>
+    <string name="settings_backup_status_never">备份文件夹：%1$s\n本周期内会自动执行首次备份</string>
+    <string name="settings_backup_pick_first">请先选择备份文件夹</string>
+
     <string name="settings_update_section">自动更新（蒲公英）</string>
     <string name="settings_reader_section">阅读体验</string>
     <string name="settings_eink_mode">墨水屏模式</string>

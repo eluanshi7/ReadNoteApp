@@ -307,6 +307,35 @@
                 android:text="@string/settings_clean_images"
                 style="@style/Widget.Material3.Button.OutlinedButton"/>
             <TextView
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="@string/settings_backup_section"/>
+            <TextView
+                android:id="@+id/autoBackupStatus"
+                android:textSize="12sp"
+                android:textColor="@color/ink_faint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingMultiplier="1.5"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPickBackupFolder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/settings_pick_backup_folder"
+                style="@style/Widget.Material3.Button.OutlinedButton"/>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchAutoBackup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/settings_auto_backup_switch"/>
+            <TextView
                 android:textSize="13sp"
                 android:textColor="@color/ink_secondary"
                 android:id="@+id/testResult"

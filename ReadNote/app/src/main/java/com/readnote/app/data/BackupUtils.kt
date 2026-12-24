@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
+import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -16,13 +17,21 @@ object BackupUtils {
     suspend fun exportZip(context: Context, target: Uri): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
+                context.contentResolver.openOutputStream(target)?.use { out ->
+                    exportZip(context, out).getOrThrow()
+                } ?: error("无法写入目标文件")
+            }
+        }
+
+    /** 打包写入任意输出流（自动备份等场景复用）。 */
+    suspend fun exportZip(context: Context, out: OutputStream): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
                 val root = File(context.filesDir, "notes")
                 if (!root.isDirectory) error("知识库为空")
-                context.contentResolver.openOutputStream(target)?.use { out ->
-                    ZipOutputStream(out.buffered()).use { zip ->
-                        zipDir(root, root, zip)
-                    }
-                } ?: error("无法写入目标文件")
+                ZipOutputStream(out.buffered()).use { zip ->
+                    zipDir(root, root, zip)
+                }
             }
         }
 

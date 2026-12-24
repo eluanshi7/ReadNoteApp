@@ -1,16 +1,21 @@
 package com.readnote.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
+import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.lifecycleScope
 import androidx.work.WorkManager
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.readnote.app.ai.AiGovernor
 import com.readnote.app.ai.AiQueue
@@ -27,13 +32,20 @@ import com.readnote.app.data.Settings.aiEnabled
 import com.readnote.app.data.Settings.aiProvider
 import com.readnote.app.data.Settings.apiBaseUrl
 import com.readnote.app.data.Settings.apiKey
+import com.readnote.app.data.Settings.autoBackupOn
+import com.readnote.app.data.Settings.backupFolderUri
+import com.readnote.app.data.Settings.backupLastAt
 import com.readnote.app.data.Settings.einkMode
 import com.readnote.app.data.Settings.keyPaging
 import com.readnote.app.data.Settings.model
 import com.readnote.app.data.Settings.pgyerApiKey
 import com.readnote.app.data.Settings.pgyerAppKey
 import com.readnote.app.data.StorageManager
+import com.readnote.app.weekly.AutoBackupWorker
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -44,6 +56,24 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var inputPgyerAppKey: TextInputEditText
     private lateinit var testResult: TextView
     private lateinit var btnTest: MaterialButton
+    private var updatingBackupUi = false
+
+    /** 选择自动备份文件夹（SAF 目录树），授予长期读写权限后开启每周备份。 */
+    private val backupFolderLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }
+            backupFolderUri = uri.toString()
+            autoBackupOn = true
+            AutoBackupWorker.schedule(this)
+            refreshBackupUi()
+            Toast.makeText(this, R.string.settings_backup_on, Toast.LENGTH_SHORT).show()
+        }
     private val statusHandler = Handler(Looper.getMainLooper())
     private val statusTicker = object : Runnable {
         override fun run() {
@@ -201,6 +231,32 @@ class SettingsActivity : AppCompatActivity() {
             confirmCleanImages()
         }
 
+        // 自动备份：选择文件夹（SAF）后开启每周定时备份，保留最近 4 份
+        findViewById<MaterialButton>(R.id.btnPickBackupFolder).setOnClickListener {
+            backupFolderLauncher.launch(null)
+        }
+        findViewById<MaterialSwitch>(R.id.switchAutoBackup).setOnCheckedChangeListener { _, on ->
+            if (updatingBackupUi) return@setOnCheckedChangeListener
+            if (on) {
+                if (backupFolderUri.isBlank()) {
+                    updatingBackupUi = true
+                    findViewById<MaterialSwitch>(R.id.switchAutoBackup).isChecked = false
+                    updatingBackupUi = false
+                    Toast.makeText(this, R.string.settings_backup_pick_first, Toast.LENGTH_LONG).show()
+                    backupFolderLauncher.launch(null)
+                } else {
+                    autoBackupOn = true
+                    AutoBackupWorker.schedule(this)
+                    Toast.makeText(this, R.string.settings_backup_on, Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                autoBackupOn = false
+                AutoBackupWorker.cancel(this)
+            }
+            refreshBackupUi()
+        }
+        refreshBackupUi()
+
         // 墨水屏模式开关：切换后立即重建界面生效
         val switchEink = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(
             R.id.switchEink
@@ -237,6 +293,28 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun updateProviderHelp(provider: AiProvider) {
         findViewById<TextView>(R.id.settingsHelp).setText(provider.helpRes)
+    }
+
+    private fun refreshBackupUi() {
+        val switch = findViewById<MaterialSwitch>(R.id.switchAutoBackup)
+        val status = findViewById<TextView>(R.id.autoBackupStatus)
+        updatingBackupUi = true
+        switch.isChecked = autoBackupOn && backupFolderUri.isNotBlank()
+        updatingBackupUi = false
+        if (backupFolderUri.isBlank()) {
+            status.setText(R.string.settings_backup_help)
+            return
+        }
+        val name = runCatching {
+            DocumentFile.fromTreeUri(this, backupFolderUri.toUri())?.name
+        }.getOrNull() ?: backupFolderUri
+        status.text = if (backupLastAt > 0) {
+            val time = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+                .format(Date(backupLastAt))
+            getString(R.string.settings_backup_status_fmt, name, time)
+        } else {
+            getString(R.string.settings_backup_status_never, name)
+        }
     }
 
     /** 应用信息：当前版本号 + 安装/更新时间。 */

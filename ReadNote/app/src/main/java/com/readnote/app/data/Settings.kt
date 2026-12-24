@@ -254,6 +254,9 @@ object Settings {
 
     private const val KEY_SITE_URL = "site_url"
     private const val KEY_BLOG_TOKEN = "blog_token"
+    private const val KEY_BACKUP_FOLDER_URI = "backup_folder_uri"
+    private const val KEY_AUTO_BACKUP_ON = "auto_backup_on"
+    private const val KEY_BACKUP_LAST_AT = "backup_last_at"
 
     var Context.siteUrl: String
         get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -269,6 +272,31 @@ object Settings {
         set(value) {
             getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY_BLOG_TOKEN, value.trim()).apply()
+        }
+
+    /** 自动备份目标文件夹（SAF 树 Uri），空表示未选择。 */
+    var Context.backupFolderUri: String
+        get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_BACKUP_FOLDER_URI, "").orEmpty().trim()
+        set(value) {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_BACKUP_FOLDER_URI, value.trim()).apply()
+        }
+
+    var Context.autoBackupOn: Boolean
+        get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTO_BACKUP_ON, false)
+        set(value) {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_AUTO_BACKUP_ON, value).apply()
+        }
+
+    var Context.backupLastAt: Long
+        get() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getLong(KEY_BACKUP_LAST_AT, 0L)
+        set(value) {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putLong(KEY_BACKUP_LAST_AT, value).apply()
         }
 
     fun normalizeSiteUrl(raw: String): String {
