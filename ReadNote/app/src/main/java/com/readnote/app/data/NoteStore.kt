@@ -30,11 +30,9 @@ class NoteStore(context: Context) {
      */
     @Synchronized
     private fun repairIndexIfNeeded() {
-        val parsed = indexFile.takeIf { it.isFile }?.let { f ->
-            runCatching { f.readText(Charsets.UTF_8) }.getOrNull()
-        }?.let { raw -> runCatching { JSONObject(raw) }.getOrNull() }
-        val indexHealthy = parsed != null && (parsed.optJSONArray("notes")?.length() ?: 0) > 0
-        if (indexHealthy) return
+        // 以实际加载结果为准：索引损坏成任何形状（截断/类型错乱/备份缺失）
+        // 只要加载出来是空库、而磁盘上还有笔记目录，就重建
+        if (loadIndex().second.isNotEmpty()) return
         val dirs = rootDir.listFiles { f -> f.isDirectory && File(f, "note.html").isFile }
             ?.sortedBy { it.lastModified() } ?: return
         if (dirs.isEmpty()) return
