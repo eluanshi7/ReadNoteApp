@@ -18,6 +18,121 @@ class NoteStore(context: Context) {
     val rootDir: File = File(context.filesDir, "notes")
     private val indexFile: File get() = File(rootDir, "index.json")
 
+    init {
+        // 启动时自愈：索引损坏/丢失但笔记目录还在时，从每篇 note.html 重建索引
+        repairIndexIfNeeded()
+    }
+
+    /**
+     * 索引损坏自愈。索引文件损坏、缺失或为空，而笔记目录里还有 note.html 时，
+     * 从每篇笔记的 HTML 中提取标题/分类/标签/原文链接等信息重建索引，
+     * 避免用户误看到空库；本方法只在异常状态下执行一次完整扫描。
+     */
+    @Synchronized
+    private fun repairIndexIfNeeded() {
+        val parsed = indexFile.takeIf { it.isFile }?.let { f ->
+            runCatching { f.readText(Charsets.UTF_8) }.getOrNull()
+        }?.let { raw -> runCatching { JSONObject(raw) }.getOrNull() }
+        val indexHealthy = parsed != null && (parsed.optJSONArray("notes")?.length() ?: 0) > 0
+        if (indexHealthy) return
+        val dirs = rootDir.listFiles { f -> f.isDirectory && File(f, "note.html").isFile }
+            ?.sortedBy { it.lastModified() } ?: return
+        if (dirs.isEmpty()) return
+
+        val categories = mutableListOf(DEFAULT_CATEGORY)
+        val notes = mutableListOf<Note>()
+        for (d in dirs) {
+            val raw = runCatching { File(d, "note.html").readText(Charsets.UTF_8) }.getOrNull()
+                ?: continue
+            val info = parseNoteHtml(raw)
+            val imgs = d.listFiles { f ->
+                f.isFile && f.extension.lowercase() in IMG_EXTS && f.name != "thumb_dl.img"
+            }.orEmpty()
+            val now = System.currentTimeMillis()
+            val note = Note(
+                id = d.name,
+                title = info.title.ifEmpty { "(未命名)" },
+                account = info.account,
+                url = info.url,
+                publishTime = info.publishTime,
+                savedAt = d.lastModified().coerceAtLeast(0),
+                category = info.category.ifEmpty { DEFAULT_CATEGORY },
+                snippet = readSnippet(d, raw),
+                imageCount = imgs.size,
+                tags = info.tags,
+                aiProcessed = info.aiProcessed,
+                updatedAt = now,
+            )
+            note.thumb = imgs.firstOrNull()?.name ?: ""
+            notes += note
+            if (note.category !in categories) categories += note.category
+        }
+        if (notes.isNotEmpty()) saveIndex(categories, notes)
+    }
+
+    private data class ParsedNote(
+        val title: String,
+        val account: String,
+        val publishTime: String,
+        val category: String,
+        val tags: List<String>,
+        val url: String,
+        val aiProcessed: Boolean,
+    )
+
+    private fun stripTags(s: String): String =
+        s.replace(Regex("<[^>]+>"), " ")
+            .replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+            .replace("&quot;", "\"").replace("&#39;", "'")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    /** 从 note.html 中提取元数据；模板见 HtmlTemplate，导入的整页 HTML 也能提取标题。 */
+    private fun parseNoteHtml(raw: String): ParsedNote {
+        fun pick(pattern: String): String? =
+            Regex(pattern, RegexOption.DOT_MATCHES_ALL).find(raw)?.groupValues?.get(1)
+
+        var title = pick("""<h1 class="note-title">(.*?)</h1>""")?.let(::stripTags).orEmpty()
+        if (title.isEmpty()) {
+            title = pick("""<title>(.*?)</title>""")?.let(::stripTags).orEmpty()
+        }
+        var account = ""
+        var publishTime = ""
+        var category = ""
+        pick("""<div class="note-meta">(.*?)</div>""")?.let { meta ->
+            for (p in meta.split(" · ")) {
+                val part = stripTags(p)
+                when {
+                    part.startsWith("分类：") -> category = part.removePrefix("分类：").trim()
+                    part.any { it.isDigit() } && publishTime.isEmpty() -> publishTime = part
+                    account.isEmpty() -> account = part
+                }
+            }
+        }
+        val tags = pick("""<div class="note-tags">(.*?)</div>""")?.let { line ->
+            Regex("""<span>#?(.*?)</span>""", RegexOption.DOT_MATCHES_ALL)
+                .findAll(line).map { stripTags(it.groupValues[1]) }
+                .filter { it.isNotEmpty() }.toList()
+        }.orEmpty()
+        val url = pick("""<div class="note-source"><a href="(.*?)">""") ?: ""
+        val hasWarning = raw.contains("""<div class="ai-warning">""")
+        val looksAi = raw.contains("<h2>摘要</h2>") && raw.contains("<h2>核心要点</h2>")
+        return ParsedNote(title, account, publishTime, category, tags, url,
+            aiProcessed = !hasWarning && looksAi)
+    }
+
+    private fun readSnippet(dir: File, raw: String): String {
+        val txt = File(dir, "content.txt")
+        if (txt.isFile) {
+            val text = runCatching { txt.readText(Charsets.UTF_8) }
+                .getOrNull()?.replace(Regex("\\s+"), " ")?.trim()
+            if (!text.isNullOrEmpty()) return text.take(SNIPPET_LENGTH)
+        }
+        val body = Regex("""<article class="note-content">(.*?)</article>""", RegexOption.DOT_MATCHES_ALL)
+            .find(raw)?.groupValues?.get(1)
+        return body?.let(::stripTags)?.take(SNIPPET_LENGTH) ?: ""
+    }
+
     companion object {
         const val DEFAULT_CATEGORY = "默认"
         const val NAV_CATEGORY = "导航目录"
@@ -32,6 +147,7 @@ class NoteStore(context: Context) {
         const val PENDING_TITLE = "正在整理…"
         const val FAILED_TITLE = "抓取失败"
         private const val SNIPPET_LENGTH = 120
+        private val IMG_EXTS = setOf("jpg", "jpeg", "png", "webp", "gif")
         private val INDEX_LOCK = ReentrantLock()
 
         private val IMG_SRC_REGEX = Regex("<img[^>]+(?:src|data-src)=\"([^\"]+)\"")
