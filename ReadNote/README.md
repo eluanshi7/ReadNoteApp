@@ -43,6 +43,7 @@ cd ReadNote && cmd //c "gradlew.bat assembleDebug"
 | 推荐流首页 | `MainActivity.kt` + `data/Recommender.kt` |
 | 墨水屏模式（纯文本分页阅读器） | `ui/Eink.kt`、`TextReaderActivity.kt` |
 | 每周阅读周报（每周五定时） | `weekly/WeeklyReportWorker.kt` |
+| 每周自动备份（保留最近 4 份） | `weekly/AutoBackupWorker.kt`（AI 设置 → 自动备份 选择文件夹后开启） |
 | 批量刷新 / 原文自动补漏 | `ai/RefreshAllWorker.kt`、`ai/RetryRawNotesWorker.kt` |
 | 设置项（SharedPreferences） | `data/Settings.kt` |
 
