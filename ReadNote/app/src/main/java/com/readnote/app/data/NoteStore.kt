@@ -51,35 +51,50 @@ class NoteStore(context: Context) {
 
     // ---------- 索引读写 ----------
 
+    @Synchronized
     private fun loadIndex(): Pair<MutableList<String>, MutableList<Note>> {
         val categories = mutableListOf(DEFAULT_CATEGORY)
         val notes = mutableListOf<Note>()
-        if (indexFile.isFile) {
-            try {
-                val root = JSONObject(indexFile.readText(Charsets.UTF_8))
-                val cats = root.optJSONArray("categories") ?: JSONArray()
-                for (i in 0 until cats.length()) {
-                    val c = cats.getString(i).trim()
-                    if (c.isNotEmpty() && c !in categories) categories += c
-                }
-                val arr = root.optJSONArray("notes") ?: JSONArray()
-                for (i in 0 until arr.length()) {
-                    runCatching { notes += Note.fromJson(arr.getJSONObject(i)) }
-                }
-            } catch (_: Exception) {
-                // 索引损坏时从空开始，文件仍在磁盘上
+        val text = indexFile.takeIf { it.isFile() }?.let { f ->
+            runCatching { f.readText(Charsets.UTF_8) }.getOrNull()
+        } ?: return categories to notes
+        // 主索引损坏时尝试用最近的备份恢复，避免误显示为空库
+        val root = runCatching { JSONObject(text) }.getOrNull()
+            ?: runCatching { JSONObject(File(rootDir, "index.json.bak").readText(Charsets.UTF_8)) }.getOrNull()
+            ?: return categories to notes
+        try {
+            val cats = root.optJSONArray("categories") ?: JSONArray()
+            for (i in 0 until cats.length()) {
+                val c = cats.getString(i).trim()
+                if (c.isNotEmpty() && c !in categories) categories += c
             }
+            val arr = root.optJSONArray("notes") ?: JSONArray()
+            for (i in 0 until arr.length()) {
+                runCatching { notes += Note.fromJson(arr.getJSONObject(i)) }
+            }
+        } catch (_: Exception) {
+            // 解析失败时从空开始，文件仍在磁盘上
         }
         return categories to notes
     }
 
+    @Synchronized
     private fun saveIndex(categories: List<String>, notes: List<Note>) {
         rootDir.mkdirs()
         val root = JSONObject()
         root.put("version", 1)
         root.put("categories", JSONArray(categories))
         root.put("notes", JSONArray().apply { notes.forEach { put(it.toJson()) } })
-        indexFile.writeText(root.toString(), Charsets.UTF_8)
+        // 先备份旧索引，再临时文件原子替换，避免写入中途被杀导致索引损坏
+        if (indexFile.isFile) {
+            runCatching { indexFile.copyTo(File(rootDir, "index.json.bak"), overwrite = true) }
+        }
+        val tmp = File(rootDir, "index.json.tmp")
+        tmp.writeText(root.toString(), Charsets.UTF_8)
+        if (!tmp.renameTo(indexFile)) {
+            indexFile.delete()
+            tmp.renameTo(indexFile)
+        }
     }
 
     // ---------- 查询 ----------
